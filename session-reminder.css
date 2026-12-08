@@ -1,0 +1,17 @@
+/* Session-duration reminder in Today's workout tab. */
+.session-reminder-card{display:grid;gap:10px}
+.session-reminder-card .section-head{margin-bottom:0}
+.session-reminder-controls{display:flex;flex-wrap:wrap;align-items:end;gap:10px}
+.session-reminder-duration{display:grid;gap:6px;min-width:170px;flex:1 1 180px;color:var(--muted);font-size:.77rem;font-weight:750}
+.session-reminder-duration input{width:100%;min-height:44px;box-sizing:border-box;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--text);font:inherit;font-weight:850;padding:8px 12px}
+.session-reminder-duration input:disabled{opacity:.64;cursor:not-allowed}
+.session-reminder-controls button{min-height:44px;flex:1 1 160px}
+.session-reminder-controls button[hidden]{display:none!important}
+.session-reminder-clock{text-align:center;font-size:clamp(2.6rem,10vw,4.4rem);line-height:1.2;font-weight:950;color:var(--accent);letter-spacing:.04em;font-variant-numeric:tabular-nums}
+.session-reminder-progress{height:9px;background:var(--surface3);border-radius:999px;overflow:hidden}
+.session-reminder-progress>span{display:block;width:0;height:100%;background:var(--accent);border-radius:inherit;transition:width .6s linear}
+.session-reminder-timing{margin:0;color:var(--muted);font-size:.8rem;text-align:center;font-variant-numeric:tabular-nums}
+.session-reminder-status{margin:0;min-height:1.5em;color:var(--accent);font-size:.78rem;line-height:1.5}
+.session-reminder-help{margin:0;color:var(--muted);font-size:.72rem;line-height:1.55}
+.session-reminder-done .session-reminder-clock{color:var(--text)}
+@media(max-width:520px){.session-reminder-controls{display:grid;grid-template-columns:1fr}.session-reminder-controls button{width:100%}}
