@@ -41,6 +41,7 @@
     {id:'lateral_raise',goalKg:30,name:'ラテラルレイズ',desc:'腕を横へ上げて肩の横側を鍛えるマシン。',muscle:'shoulders',label:'肩',weight:true,reps:'12'},
     {id:'assisted_dip',name:'アシスト・ディップ',desc:'補助付きディップ。胸・三頭筋を鍛える。補助重量は大きいほど軽くなる。',muscle:'chest',label:'胸・三頭',weight:true,weightLabel:'補助重量',goalDirection:'down',reps:'12'},
     {id:'assisted_chin',name:'アシスト・チンニング',desc:'補助付き懸垂。背中・二頭筋を鍛える。補助重量は大きいほど軽くなる。',muscle:'back',label:'背中・二頭',weight:true,weightLabel:'補助重量',goalDirection:'down',reps:'12'},
+    {id:'assisted_pull_up',name:'アシストプルアップ',desc:'補助付きのプルアップ（順手）。背中・上腕二頭筋を使い、補助重量を徐々に下げて自重懸垂を目指す。重量欄にはマシンの補助重量を入力する。',muscle:'back',label:'背中・二頭',weight:true,weightLabel:'補助重量',goalDirection:'down',reps:'8',defaultSets:3,qualifyReps:8,qualifySets:3},
     {id:'biceps_machine',goalKg:47.5,name:'バイセップス',desc:'肘を曲げて上腕二頭筋を鍛えるマシン。',muscle:'arms',label:'二頭',weight:true,reps:'12'},
     {id:'triceps_machine',goalKg:40,name:'トライセップス',desc:'肘を伸ばして上腕三頭筋を鍛えるマシン。',muscle:'arms',label:'三頭',weight:true,reps:'12'},
     {id:'triceps_pushdown',name:'トライセプスプッシュダウン',desc:'ケーブルを使い、肘を体側近くに保って前腕を下へ伸ばす。上腕三頭筋を鍛える。',muscle:'arms',label:'三頭',weight:true,reps:'12',defaultSets:3,qualifyReps:12,qualifySets:3},
@@ -802,12 +803,12 @@
       const weight=Number(r.weight);
       const time=Date.parse(r.iso);
       if(!Number.isFinite(weight)||weight<=0||!Number.isFinite(time))continue;
-      if(!best||weight>best.weight||(weight===best.weight&&time>best.time)){
+      if(!best||(def.goalDirection==='down'?weight<best.weight:weight>best.weight)||(weight===best.weight&&time>best.time)){
         best={weight,time,iso:r.iso};
       }
     }
     return '<div class="exercise-record-best">'+
-      '<span>保存した最高重量</span>'+
+      '<span>'+(def.goalDirection==='down'?'最小補助重量':'保存した最高重量')+'</span>'+
       (best?'<strong>'+formatNumber(best.weight)+' kg</strong><time datetime="'+esc(best.iso)+'">記録日 '+formatDate(best.iso)+'</time>':'<strong>記録なし</strong>')+
     '</div>';
   }
