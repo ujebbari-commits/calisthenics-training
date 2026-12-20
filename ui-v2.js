@@ -44,7 +44,7 @@
     {id:'assisted_pull_up',name:'アシストプルアップ',desc:'補助付きのプルアップ（順手）。背中・上腕二頭筋を使い、補助重量を徐々に下げて自重懸垂を目指す。重量欄にはマシンの補助重量を入力する。',muscle:'back',label:'背中・二頭',weight:true,weightLabel:'補助重量',goalDirection:'down',goalKg:0,reps:'8',defaultSets:3,qualifyReps:8,qualifySets:3},
     {id:'biceps_machine',goalKg:47.5,name:'バイセップス',desc:'肘を曲げて上腕二頭筋を鍛えるマシン。',muscle:'arms',label:'二頭',weight:true,reps:'8'},
     {id:'hammer_curl',goalKg:47.5,levelStepKg:2.5,name:'ハンマーカール',desc:'プリーチャーカールマシンで上腕をパッドに乗せ、手のひらを向かい合わせて両手で同時に引き上げる。マシンの表示重量をそのまま入力し、両手で1往復を1回と数える。',muscle:'arms',label:'上腕・前腕',weight:true,weightLabel:'表示重量（両手）',reps:'8',defaultSets:3},
-    {id:'wrist_curl',goalKg:15,levelStepKg:1,name:'リストカール',aliases:'Wrist Curl',desc:'前腕を台に置き、手のひらを上に向けて手首を曲げる。前腕の屈筋群を鍛える。',muscle:'arms',label:'前腕・屈筋',weight:true,reps:'8',defaultSets:3},
+    {id:'wrist_curl',goalKg:62.5,levelStepKg:2.5,name:'リストカール',aliases:'Wrist Curl',desc:'手のひらを上に向けて両手でバーベルを握り、前腕を台に固定して手首を曲げる。前腕の屈筋群を鍛える。重量はバー込みで入力（例：バー20kg＋左右15kgずつ＝50kg）。',muscle:'arms',label:'前腕・屈筋',weight:true,weightLabel:'総重量（バー込み）',reps:'8',defaultSets:3},
     {id:'wrist_extension',goalKg:10,levelStepKg:1,name:'リストエクステンション',aliases:'Wrist Extension リバースリストカール',desc:'前腕を台に置き、手のひらを下に向けて手の甲を持ち上げる。前腕の伸筋群を鍛える。',muscle:'arms',label:'前腕・伸筋',weight:true,reps:'8',defaultSets:3},
     {id:'triceps_machine',goalKg:40,name:'トライセップス',desc:'肘を伸ばして上腕三頭筋を鍛えるマシン。',muscle:'arms',label:'三頭',weight:true,reps:'8'},
     {id:'triceps_pushdown',goalKg:40,levelStepKg:2.5,name:'トライセプスプッシュダウン',desc:'ケーブルを使い、肘を体側近くに保って前腕を下へ伸ばす。上腕三頭筋を鍛える。',muscle:'arms',label:'三頭',weight:true,reps:'8',defaultSets:3,qualifyReps:8,qualifySets:3},
@@ -214,8 +214,11 @@
   const saveTodayAdjustments=()=>localStorage.setItem(TODAY_ADJUSTMENTS_KEY,JSON.stringify(todayAdjustments));
   const saveBuffetDrafts=()=>localStorage.setItem(BUFFET_DRAFTS_KEY,JSON.stringify(buffetDrafts));
   const saveFlexPlanPrefs=()=>localStorage.setItem(FLEX_PLAN_PREF_KEY,JSON.stringify(flexPlanPrefs));
-  if(Number(localStorage.getItem(LEVEL_CALIBRATION_VERSION_KEY)||0)<2){
-    const recalibratedIds=['leg_press_calf_raise','seated_leg_curl','ab_crunch','rotary_torso','biceps_machine'];
+  const calibrationVersion=Number(localStorage.getItem(LEVEL_CALIBRATION_VERSION_KEY)||0);
+  if(calibrationVersion<3){
+    // Recalculate barbell wrist curls from recorded weights, including earlier mode completions.
+    const recalibratedIds=['wrist_curl'];
+    if(calibrationVersion<2)recalibratedIds.push('leg_press_calf_raise','seated_leg_curl','ab_crunch','rotary_torso','biceps_machine');
     recalibratedIds.forEach(id=>{
       exerciseModes[id]=1;
       delete weightGoals[id];
@@ -224,7 +227,7 @@
     saveExerciseModes();
     saveWeightGoals();
     saveWeightAchievements();
-    localStorage.setItem(LEVEL_CALIBRATION_VERSION_KEY,'2');
+    localStorage.setItem(LEVEL_CALIBRATION_VERSION_KEY,'3');
   }
   if(Number(localStorage.getItem(PROGRAM_PREF_VERSION_KEY)||0)<1){
     const quotaIds=new Set(Object.keys(FLEX_STRENGTH_PLAN.baseQuotas));
