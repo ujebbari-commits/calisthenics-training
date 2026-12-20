@@ -33,18 +33,19 @@
   if(!root||!workout)return;
   const card=document.createElement('section');
   card.className='card session-reminder-card';
+  card.classList.toggle('app-section-hidden',workout.classList.contains('app-section-hidden'));
   card.dataset.appSection='today';
-  card.innerHTML='<div class="section-head simple-head"><div><p class="eyebrow">SESSION REMINDER</p><h2>セッション通知</h2></div><span class="pill" id="sessionReminderBadge">未開始</span></div>'+
+  card.innerHTML='<div class="session-reminder-head">'+
+      '<h2>セッション通知</h2><span class="pill" id="sessionReminderBadge" role="status">未開始</span>'+
+      '<div class="session-reminder-clock" id="sessionReminderClock" aria-live="off">01:30:00</div>'+
+    '</div>'+
     '<div class="session-reminder-controls">'+
-      '<label class="session-reminder-duration"><span>通知までの時間（分）</span><input type="number" id="sessionReminderMinutes" min="1" max="600" step="1" inputmode="numeric" value="90"></label>'+
+      '<label class="session-reminder-duration"><input type="number" id="sessionReminderMinutes" aria-label="通知までの時間（分）" min="1" max="600" step="1" inputmode="numeric" value="90">分</label>'+
       '<button type="button" id="sessionReminderStart" class="primary">セッション開始</button>'+
       '<button type="button" id="sessionReminderCancel" class="secondary" hidden>中止</button>'+
     '</div>'+
-    '<div class="session-reminder-clock" id="sessionReminderClock" aria-live="off">01:30:00</div>'+
     '<div class="session-reminder-progress"><span id="sessionReminderProgress"></span></div>'+
-    '<p class="session-reminder-timing" id="sessionReminderTiming"></p>'+
-    '<p class="session-reminder-status" id="sessionReminderStatus" role="status" aria-live="polite"></p>'+
-    '<p class="session-reminder-help">開始時に通知を許可してください。アプリを開いた状態では予定時刻に通知を試みます。端末の省電力・ブラウザ終了などにより通知が遅れたり、届かないことがあります。完全に終了した状態での定時通知は保証できません。</p>';
+    '<p class="session-reminder-status" id="sessionReminderStatus" role="status" aria-live="polite"></p>';
   workout.parentNode.insertBefore(card,workout);
 
   const el=id=>card.querySelector('#'+id);
@@ -53,7 +54,6 @@
   const cancelButton=el('sessionReminderCancel');
   const badge=el('sessionReminderBadge');
   const clock=el('sessionReminderClock');
-  const timing=el('sessionReminderTiming');
   const progress=el('sessionReminderProgress');
   const status=el('sessionReminderStatus');
   let lastShownSecond=null;
@@ -63,36 +63,32 @@
     const sec=Math.max(0,Math.ceil(milliseconds/1000));
     return two(Math.floor(sec/3600))+':'+two(Math.floor(sec%3600/60))+':'+two(sec%60);
   };
-  const timeLabel=milliseconds=>new Date(milliseconds).toLocaleTimeString('ja-JP',{hour:'2-digit',minute:'2-digit'});
   const announce=message=>{status.textContent=message;};
 
   function render(){
     const current=state.active,now=Date.now();
+    progress.parentElement.hidden=!current;
     minutesInput.disabled=!!current;
     if(document.activeElement!==minutesInput)minutesInput.value=String(state.durationMinutes);
     startButton.hidden=!!current;
     cancelButton.hidden=!current;
     if(current){
       const remaining=current.dueAt-now;
-      badge.textContent=remaining>0?'進行中':'時間経過';
+      if(badge.textContent!=='進行中')badge.textContent='進行中';
       clock.textContent=clockLabel(remaining);
       progress.style.width=Math.max(0,Math.min(100,(now-current.startedAt)/(current.dueAt-current.startedAt)*100))+'%';
-      timing.textContent='開始 '+timeLabel(current.startedAt)+' ／ 通知予定 '+timeLabel(current.dueAt)+'（'+current.durationMinutes+'分後）';
       card.classList.toggle('session-reminder-done',remaining<=0);
     }else{
       badge.textContent=state.lastCompleted?'時間経過':'未開始';
       clock.textContent=state.lastCompleted?'00:00:00':clockLabel(state.durationMinutes*60000);
       progress.style.width=state.lastCompleted?'100%':'0%';
-      timing.textContent=state.lastCompleted?
-        ('前回：'+timeLabel(state.lastCompleted.startedAt)+'開始 → '+timeLabel(state.lastCompleted.dueAt)+'終了予定'):
-        '開始ボタンを押すとカウントダウンします。';
       card.classList.toggle('session-reminder-done',!!state.lastCompleted);
     }
   }
 
   async function sendNotification(session){
     if(typeof Notification==='undefined'||Notification.permission!=='granted'){
-      announce('設定時間が経過しました。端末通知は許可されていないため画面内で表示しています。');
+      announce('時間になりました。端末通知はオフです。');
       return;
     }
     const title='トレーニング開始から'+session.durationMinutes+'分です';
@@ -107,20 +103,18 @@
         const registration=await navigator.serviceWorker.getRegistration();
         if(registration&&typeof registration.showNotification==='function'){
           await registration.showNotification(title,opts);
-          announce('設定時間が経過したため端末通知を送信しました。');
           return;
         }
       }
       // Fallback for desktop browsers without a registered service worker.
       if(typeof Notification==='function'){
         new Notification(title,opts);
-        announce('設定時間が経過したため端末通知を表示しました。');
         return;
       }
     }catch(err){
       console.warn('Workout session notification failed',err);
     }
-    announce('設定時間が経過しました。端末通知を送れなかったため画面内で表示しています。');
+    announce('時間になりました。端末通知を送れませんでした。');
   }
 
   function finishIfDue(){
@@ -133,7 +127,7 @@
     state={...latest,active:null,lastCompleted:{...session,finishedAt:Date.now()}};
     try{save();}catch(err){console.warn('Workout session reminder was not saved',err);}
     render();
-    announce('設定時間が経過しました。');
+    announce('');
     void sendNotification(session).finally(()=>{inFlightCompletion=false;});
   }
 
@@ -148,22 +142,18 @@
 
   function requestPermissionFromClick(){
     if(typeof Notification==='undefined'||typeof Notification.requestPermission!=='function'){
-      announce('この環境では端末通知を使えません。画面内のカウントダウンは使用できます。');
+      announce('端末通知は利用できません。');
       return;
     }
-    if(Notification.permission==='granted'){
-      announce('セッションを開始しました。通知は許可されています。');
-      return;
-    }
+    if(Notification.permission==='granted')return;
     if(Notification.permission==='denied'){
-      announce('通知がブロックされています。端末通知を使うにはブラウザのサイト設定で許可してください。');
+      announce('端末通知はブロックされています。');
       return;
     }
     // Must be initiated from the user's click, without awaiting anything first.
     try{
       Promise.resolve(Notification.requestPermission()).then(permission=>{
-        announce(permission==='granted'?'通知が許可されました。設定時刻に通知を試みます。':
-          '通知が許可されていません。画面内で終了を表示します。');
+        if(state.active)announce(permission==='granted'?'':'端末通知が許可されていません。');
       }).catch(()=>announce('通知の許可を確認できませんでした。画面内タイマーは継続します。'));
     }catch{
       announce('通知の許可を確認できませんでした。画面内タイマーは継続します。');
@@ -189,6 +179,7 @@
     state=next;
     lastShownSecond=null;
     render();
+    announce('');
     requestPermissionFromClick();
   });
   cancelButton.addEventListener('click',()=>{
@@ -196,7 +187,7 @@
     state={...state,active:null,lastCompleted:null};
     try{save();}catch{state=old;announce('中止の保存に失敗しました。');return;}
     render();
-    announce('セッション通知を中止しました。');
+    announce('');
   });
   minutesInput.addEventListener('change',()=>{
     if(state.active)return;
@@ -208,11 +199,12 @@
     state.durationMinutes=value;
     try{save();}catch{announce('設定時間を保存できませんでした。');return;}
     render();
-    announce(value+'分に設定しました。');
+    announce('');
   });
 
   window.addEventListener('storage',event=>{
     if(event.key!==KEY)return;
+    announce('');
     state=read();lastShownSecond=null;
     render();finishIfDue();
   });

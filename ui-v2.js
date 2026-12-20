@@ -16,41 +16,42 @@
   const LEVEL_CALIBRATION_VERSION_KEY='training.levelCalibration.v2';
 
   const exercises=[
-    {id:'seated_leg_press',goalKg:120,name:'シーテッド・レッグプレス',desc:'座ってプレートを押し、椅子側が動くタイプ。市ヶ谷店マシンエリア。',muscle:'legs',label:'脚',weight:true,reps:'12'},
-    {id:'linear_leg_press',goalKg:160,name:'リニアレッグプレス',desc:'プレートロード式のレッグプレス。市ヶ谷店フリーウェイトエリア。',muscle:'legs',label:'脚',weight:true,reps:'12'},
+    {id:'seated_leg_press',goalKg:120,name:'シーテッド・レッグプレス',desc:'座ってプレートを押し、椅子側が動くタイプ。市ヶ谷店マシンエリア。',muscle:'legs',label:'脚',weight:true,reps:'8'},
+    {id:'linear_leg_press',goalKg:160,name:'リニアレッグプレス',desc:'プレートロード式のレッグプレス。市ヶ谷店フリーウェイトエリア。',muscle:'legs',label:'脚',weight:true,reps:'8'},
     {id:'barbell_squat',goalKg:105,name:'スクワット',desc:'バーベルを担いでしゃがみ、脚と臀部を鍛える。腹圧を保ち、セーフティを設定して8回×3セットを目指す。',muscle:'legs',label:'脚・臀部',weight:true,reps:'8',defaultSets:3,defaultWeightKg:50,qualifyReps:8,qualifySets:3},
     {id:'smith_machine_squat',name:'スミスマシンスクワット',desc:'スミスマシンのレールに沿ってしゃがむ。通常のバーベルスクワットとは別に記録する。重量は使用機種の実効バー重量を含めた総重量で入力する。',muscle:'legs',label:'脚・臀部',weight:true,reps:'8',defaultSets:3,qualifyReps:8,qualifySets:3},
-    {id:'leg_press_calf_raise',goalKg:170,name:'レッグプレス・カーフレイズ',desc:'レッグプレスで膝をほぼ固定し、足首だけを動かしてふくらはぎを鍛える。足の前半分をプレートに置き、かかとを下げてからつま先で押す。',muscle:'legs',label:'ふくらはぎ',weight:true,reps:'12'},
-    {id:'leg_extension',goalKg:60,name:'レッグ・エクステンション',desc:'膝を伸ばして太ももの前側を鍛える。',muscle:'legs',label:'太もも',weight:true,reps:'12'},
-    {id:'seated_leg_curl',goalKg:75,name:'シーテッド・レッグ・カール',desc:'座って膝を曲げ、太ももの裏側を鍛える。',muscle:'legs',label:'ハム',weight:true,reps:'12'},
-    {id:'hip_abductor',goalKg:70,name:'ヒップアブダクター',desc:'脚を外側へ開いてお尻の横側を鍛える。',muscle:'legs',label:'臀部',weight:true,reps:'12'},
-    {id:'hip_adductor',goalKg:70,name:'ヒップアダクター',desc:'脚を内側へ閉じて内ももを鍛える。',muscle:'legs',label:'内もも',weight:true,reps:'12'},
-    {id:'ab_crunch',goalKg:80,name:'アブドミナル',desc:'座って上体を丸め、腹筋を鍛えるマシン。',muscle:'core',label:'腹',weight:true,reps:'12'},
-    {id:'ab_roller',name:'アブローラー',desc:'膝コロを基本に、腹筋で体幹を固定しながらローラーを前へ転がして戻す。腰が反らない範囲で行う。',muscle:'core',label:'腹',weight:false,reps:'12',defaultSets:3},
-    {id:'rotary_torso',goalKg:120,name:'トーソ・ローテーション',desc:'体幹を固定しながら左右へ回旋して脇腹を鍛える。',muscle:'obliques',label:'脇腹',weight:true,reps:'12'},
-    {id:'lat_pulldown',goalKg:60,name:'ラットプルダウン',desc:'頭上のバーを胸方向へ引いて背中を鍛える。',muscle:'back',label:'背中',weight:true,reps:'12'},
+    {id:'leg_press_calf_raise',goalKg:170,name:'レッグプレス・カーフレイズ',desc:'レッグプレスで膝をほぼ固定し、足首だけを動かしてふくらはぎを鍛える。足の前半分をプレートに置き、かかとを下げてからつま先で押す。',muscle:'legs',label:'ふくらはぎ',weight:true,reps:'8'},
+    {id:'leg_extension',goalKg:60,name:'レッグ・エクステンション',desc:'膝を伸ばして太ももの前側を鍛える。',muscle:'legs',label:'太もも',weight:true,reps:'8'},
+    {id:'seated_leg_curl',goalKg:75,name:'シーテッド・レッグ・カール',desc:'座って膝を曲げ、太ももの裏側を鍛える。',muscle:'legs',label:'ハム',weight:true,reps:'8'},
+    {id:'hip_abductor',goalKg:70,name:'ヒップアブダクター',desc:'脚を外側へ開いてお尻の横側を鍛える。',muscle:'legs',label:'臀部',weight:true,reps:'8'},
+    {id:'hip_adductor',goalKg:70,name:'ヒップアダクター',desc:'脚を内側へ閉じて内ももを鍛える。',muscle:'legs',label:'内もも',weight:true,reps:'8'},
+    {id:'ab_crunch',goalKg:80,name:'アブドミナル',desc:'座って上体を丸め、腹筋を鍛えるマシン。',muscle:'core',label:'腹',weight:true,reps:'8'},
+    {id:'ab_roller',name:'アブローラー',desc:'膝コロを基本に、腹筋で体幹を固定しながらローラーを前へ転がして戻す。腰が反らない範囲で行う。',muscle:'core',label:'腹',weight:false,reps:'8',defaultSets:3},
+    {id:'rotary_torso',goalKg:120,name:'トーソ・ローテーション',desc:'体幹を固定しながら左右へ回旋して脇腹を鍛える。',muscle:'obliques',label:'脇腹',weight:true,reps:'8'},
+    {id:'lat_pulldown',goalKg:60,name:'ラットプルダウン',desc:'頭上のバーを胸方向へ引いて背中を鍛える。',muscle:'back',label:'背中',weight:true,reps:'8'},
     {id:'dead_hang',goalMetric:60,name:'デッドハング',desc:'バーにぶら下がって保持。',muscle:'grip',label:'握力',weight:false,metricLabel:'時間',unit:'秒',reps:'20–40秒'},
-    {id:'pec_fly',goalKg:50,name:'ペクトラル・フライ',desc:'腕を開いた位置から前へ閉じて胸を鍛える。',muscle:'chest',label:'胸',weight:true,reps:'12'},
-    {id:'rear_delt',goalKg:40,name:'リア・デルトイド',desc:'腕を後方へ開いて肩の後ろ側を鍛える。同じ複合マシンの逆向き動作。',muscle:'shoulders',label:'肩後部',weight:true,reps:'12'},
-    {id:'chest_press',goalKg:60,name:'チェスト・プレス',desc:'座って前へ押して胸を鍛える。',muscle:'chest',label:'胸',weight:true,reps:'12'},
+    {id:'pec_fly',goalKg:50,name:'ペクトラル・フライ',desc:'腕を開いた位置から前へ閉じて胸を鍛える。',muscle:'chest',label:'胸',weight:true,reps:'8'},
+    {id:'rear_delt',goalKg:40,name:'リア・デルトイド',desc:'腕を後方へ開いて肩の後ろ側を鍛える。同じ複合マシンの逆向き動作。',muscle:'shoulders',label:'肩後部',weight:true,reps:'8'},
+    {id:'chest_press',goalKg:60,name:'チェスト・プレス',desc:'座って前へ押して胸を鍛える。',muscle:'chest',label:'胸',weight:true,reps:'8'},
     {id:'heavy_bench_press',goalKg:80,name:'ベンチプレス',desc:'週5回。Day 1〜4はアップ1＋4×5、Day 5はアップ1＋3×5。休憩4分。セーフティを使い、フォームを優先する。',muscle:'chest',label:'胸・三頭',weight:true,reps:'5',defaultSets:4,qualifyReps:5,qualifySets:3},
-    {id:'shoulder_press',goalKg:40,name:'ショルダー・プレス',desc:'座って頭上へ押して肩を鍛える。',muscle:'shoulders',label:'肩',weight:true,reps:'12'},
-    {id:'seated_row',goalKg:60,name:'シーテッド・ロー',desc:'座ってハンドルを身体へ引き、背中を鍛える。',muscle:'back',label:'背中',weight:true,reps:'12'},
-    {id:'chest_supported_row',goalKg:70,name:'アイソラテラル・ロー',desc:'左右独立のレバーを後方へ引くロー。',muscle:'back',label:'背中',weight:true,reps:'12'},
-    {id:'high_row_machine',goalKg:70,name:'アイソラテラル・ハイロー',desc:'左右独立の頭上レバーを下方向へ引くハイロー。',muscle:'back',label:'背中',weight:true,reps:'12'},
-    {id:'lateral_raise',goalKg:30,name:'ラテラルレイズ',desc:'腕を横へ上げて肩の横側を鍛えるマシン。',muscle:'shoulders',label:'肩',weight:true,reps:'12'},
-    {id:'assisted_dip',name:'アシスト・ディップ',desc:'補助付きディップ。胸・三頭筋を鍛える。補助重量は大きいほど軽くなる。',muscle:'chest',label:'胸・三頭',weight:true,weightLabel:'補助重量',goalDirection:'down',reps:'12'},
-    {id:'assisted_chin',name:'アシスト・チンニング',desc:'補助付き懸垂。背中・二頭筋を鍛える。補助重量は大きいほど軽くなる。',muscle:'back',label:'背中・二頭',weight:true,weightLabel:'補助重量',goalDirection:'down',reps:'12'},
+    {id:'shoulder_press',goalKg:40,name:'ショルダー・プレス',desc:'座って頭上へ押して肩を鍛える。',muscle:'shoulders',label:'肩',weight:true,reps:'8'},
+    {id:'seated_row',goalKg:60,name:'シーテッド・ロー',desc:'座ってハンドルを身体へ引き、背中を鍛える。',muscle:'back',label:'背中',weight:true,reps:'8'},
+    {id:'chest_supported_row',goalKg:70,name:'アイソラテラル・ロー',desc:'左右独立のレバーを後方へ引くロー。',muscle:'back',label:'背中',weight:true,reps:'8'},
+    {id:'high_row_machine',goalKg:70,name:'アイソラテラル・ハイロー',desc:'左右独立の頭上レバーを下方向へ引くハイロー。',muscle:'back',label:'背中',weight:true,reps:'8'},
+    {id:'lateral_raise',goalKg:30,name:'ラテラルレイズ',desc:'腕を横へ上げて肩の横側を鍛えるマシン。',muscle:'shoulders',label:'肩',weight:true,reps:'8'},
+    {id:'assisted_dip',name:'アシスト・ディップ',desc:'補助付きディップ。胸・三頭筋を鍛える。補助重量は大きいほど軽くなる。',muscle:'chest',label:'胸・三頭',weight:true,weightLabel:'補助重量',goalDirection:'down',reps:'8'},
+    {id:'assisted_chin',name:'アシスト・チンニング',desc:'補助付き懸垂。背中・二頭筋を鍛える。補助重量は大きいほど軽くなる。',muscle:'back',label:'背中・二頭',weight:true,weightLabel:'補助重量',goalDirection:'down',reps:'8'},
     {id:'assisted_pull_up',name:'アシストプルアップ',desc:'補助付きのプルアップ（順手）。背中・上腕二頭筋を使い、補助重量を徐々に下げて自重懸垂を目指す。重量欄にはマシンの補助重量を入力する。',muscle:'back',label:'背中・二頭',weight:true,weightLabel:'補助重量',goalDirection:'down',reps:'8',defaultSets:3,qualifyReps:8,qualifySets:3},
-    {id:'biceps_machine',goalKg:47.5,name:'バイセップス',desc:'肘を曲げて上腕二頭筋を鍛えるマシン。',muscle:'arms',label:'二頭',weight:true,reps:'12'},
-    {id:'triceps_machine',goalKg:40,name:'トライセップス',desc:'肘を伸ばして上腕三頭筋を鍛えるマシン。',muscle:'arms',label:'三頭',weight:true,reps:'12'},
-    {id:'triceps_pushdown',name:'トライセプスプッシュダウン',desc:'ケーブルを使い、肘を体側近くに保って前腕を下へ伸ばす。上腕三頭筋を鍛える。',muscle:'arms',label:'三頭',weight:true,reps:'12',defaultSets:3,qualifyReps:12,qualifySets:3},
-    {id:'overhead_triceps_extension',name:'オーバーヘッド・トライセプスエクステンション',desc:'ケーブルを使い、腕を頭上に上げて肘を曲げ伸ばしする。上腕三頭筋の長頭を主に鍛える。',muscle:'arms',label:'三頭',weight:true,reps:'12',defaultSets:3,qualifyReps:12,qualifySets:3},
+    {id:'biceps_machine',goalKg:47.5,name:'バイセップス',desc:'肘を曲げて上腕二頭筋を鍛えるマシン。',muscle:'arms',label:'二頭',weight:true,reps:'8'},
+    {id:'hammer_curl',name:'ハンマーカール',desc:'手のひらを向かい合わせ、肘を体側に保ってダンベルを持ち上げる。重量は片手分、回数は片腕ごとに記録する。',muscle:'arms',label:'上腕・前腕',weight:true,weightLabel:'片手の重量',reps:'8',defaultSets:3},
+    {id:'triceps_machine',goalKg:40,name:'トライセップス',desc:'肘を伸ばして上腕三頭筋を鍛えるマシン。',muscle:'arms',label:'三頭',weight:true,reps:'8'},
+    {id:'triceps_pushdown',name:'トライセプスプッシュダウン',desc:'ケーブルを使い、肘を体側近くに保って前腕を下へ伸ばす。上腕三頭筋を鍛える。',muscle:'arms',label:'三頭',weight:true,reps:'8',defaultSets:3,qualifyReps:8,qualifySets:3},
+    {id:'overhead_triceps_extension',name:'オーバーヘッド・トライセプスエクステンション',desc:'ケーブルを使い、腕を頭上に上げて肘を曲げ伸ばしする。上腕三頭筋の長頭を主に鍛える。',muscle:'arms',label:'三頭',weight:true,reps:'8',defaultSets:3,qualifyReps:8,qualifySets:3},
     {id:'treadmill',goalMetric:30,name:'トレッドミル',desc:'ランニング／ウォーキング用。有酸素マシン。市ヶ谷店は8台。',muscle:'cardio',label:'有酸素',weight:false,loadLabel:'—',metricLabel:'時間',unit:'分',reps:'10',defaultSets:1},
     {id:'cross_trainer',goalMetric:30,name:'クロストレーナー',desc:'腕と脚を連動させる低衝撃の有酸素マシン。市ヶ谷店は2台。',muscle:'cardio',label:'有酸素',weight:false,loadLabel:'—',metricLabel:'時間',unit:'分',reps:'10',defaultSets:1},
     {id:'recumbent_bike',goalMetric:30,name:'リカンベントバイク',desc:'背もたれ付きの座位バイク。市ヶ谷店は2台。',muscle:'cardio',label:'有酸素',weight:false,loadLabel:'—',metricLabel:'時間',unit:'分',reps:'10',defaultSets:1},
     {id:'upright_bike',goalMetric:30,name:'アップライトバイク',desc:'一般的な直立姿勢のエアロバイク。市ヶ谷店は2台。',muscle:'cardio',label:'有酸素',weight:false,loadLabel:'—',metricLabel:'時間',unit:'分',reps:'10',defaultSets:1},
-    {id:'back_extension',name:'バックエクステンション',desc:'背面を伸展して脊柱起立筋を中心に鍛える。市ヶ谷店フリーウェイトエリア。',muscle:'back',label:'腰背部',weight:false,reps:'12'},
+    {id:'back_extension',name:'バックエクステンション',desc:'背面を伸展して脊柱起立筋を中心に鍛える。市ヶ谷店フリーウェイトエリア。',muscle:'back',label:'腰背部',weight:false,reps:'8'},
     {id:'deadlift',goalKg:150,name:'デッドリフト',desc:'床からバーベルを持ち上げる全身の高負荷種目。脚・臀部・ハムストリング・背中・握力を使う。重量Lvは5回×3セットの達成で判定。フォームを優先し、失敗レップまで追い込まない。',muscle:'back',label:'背面・脚',weight:true,reps:'5',defaultSets:3,qualifyReps:5,qualifySets:3},
     {id:'vertical_jump',name:'垂直ジャンプ',desc:'バスケ・バレー復帰に向けた低回数の跳躍練習。各レップを全力に近い質で行い、着地を静かに安定させる。高さや着地の質が落ちたらそのセットを終了する。',muscle:'legs',label:'脚・跳躍',weight:false,reps:'5',defaultSets:3}
   ];
@@ -231,7 +232,7 @@
       if(id==='heavy_bench_press'){target.reps='5';target.sets=5;}
       else if(id==='vertical_jump'){target.reps='5';target.sets=3;}
       else if(id==='dead_hang'){target.sets=3;}
-      else{target.reps='12';target.sets=3;}
+      else{target.reps=def.reps;target.sets=3;}
     });
     localStorage.setItem(PROGRAM_PREF_VERSION_KEY,'1');
   }
@@ -244,7 +245,19 @@
     targets.deadlift.reps='5';
     localStorage.setItem('training.fixedFiveDayPreset.v1','1');
   }
+  // Migrate saved rep targets once. Keep timed values, logged sets and future edits intact.
+  const repMigrationKey='training.eightRepTargets.v1';
+  const migrateReps=!localStorage.getItem(repMigrationKey);
+  if(migrateReps){
+    for(const def of exercises){
+      const target=targets[def.id];
+      if(def.metricLabel!=='時間' && /^12(?:\.0+)?\s*回?$/.test(String(target.reps).trim())){
+        target.reps='8';
+      }
+    }
+  }
   saveTargets();
+  if(migrateReps)localStorage.setItem(repMigrationKey,'1');
 
   const automaticRecommendedKey=typeof recommendedKey==='function'?recommendedKey:null;
   recommendedKey=function(){
@@ -367,7 +380,7 @@
     if(def.id==='heavy_bench_press')return '5回 × 5セット';
     if(def.id==='vertical_jump')return '5回 × 3セット';
     if(def.id==='dead_hang')return String(t.reps||def.reps)+' × '+String(t.sets||3)+'セット';
-    return String(t.reps||'12')+'回 × '+String(t.sets||3)+'セット';
+    return String(t.reps||def.reps)+'回 × '+String(t.sets||3)+'セット';
   }
 
   function localDateValue(date=new Date()){
@@ -906,7 +919,7 @@
   function qualificationFor(def){
     return {
       sets:Math.max(1,Number(def.qualifySets||3)),
-      reps:Math.max(1,Number(def.qualifyReps||12))
+      reps:Math.max(1,Number(def.qualifyReps||def.reps)||8)
     };
   }
 
@@ -1172,14 +1185,14 @@
     const isTime=!def.weight&&(def.metricLabel==='時間'||def.id==='dead_hang');
     const unit=isTime?(def.unit||'秒'):'回';
     const workingCount=plan?plan[2]:Math.max(1,Number(targets[id]?.sets||def.defaultSets||3));
-    const targetReps=plan?.[3]||parseMetric(targets[id]?.reps)||parseMetric(def.reps)||12;
+    const targetReps=plan?.[3]||parseMetric(targets[id]?.reps)||parseMetric(def.reps)||8;
     const existing=exerciseHistory.find(r=>['set-detail','big3-detail'].includes(r.recordKind)&&r.exerciseId===id&&r.fixedDayKey===day.key&&localDateValue(new Date(r.iso))===dateValue);
     const past=existing?.setsDetail||[];
     const lastSlot=past.reduce((max,r)=>Math.max(max,Number(r.slot)||0),0);
     const rowsCount=Math.max(workingCount,lastSlot);
     const rowHtml=(i,entry)=>'<div class="big3-detail-row" data-slot="'+i+'" data-type="'+(hasWarmup&&i===0?'warmup':'working')+'">'+
       '<strong>'+(hasWarmup&&i===0?'アップ':'本番 '+(hasWarmup?i:i+1))+'</strong>'+
-      (def.weight?'<label><span>重量 (kg)</span><input data-detail-weight inputmode="decimal" type="number" min="0.01" step="any" placeholder="kg" value="'+esc(entry?.weight??(hasWarmup&&i===0?'':targets[id]?.weight??''))+'"></label>':'<div class="big3-detail-bodyweight">自重 / 重量なし</div>')+
+      (def.weight?'<label><span>'+esc(def.weightLabel||'重量')+' (kg)</span><input data-detail-weight inputmode="decimal" type="number" min="0.01" step="any" placeholder="kg" value="'+esc(entry?.weight??(hasWarmup&&i===0?'':targets[id]?.weight??''))+'"></label>':'<div class="big3-detail-bodyweight">自重 / 重量なし</div>')+
       '<label><span>'+(isTime?'時間 ('+esc(unit)+')':'回数')+'</span><input data-detail-reps inputmode="'+(isTime?'decimal':'numeric')+'" type="number" min="'+(isTime?'0.01':'1')+'" step="'+(isTime?'any':'1')+'" placeholder="'+esc(String(targetReps))+'" value="'+esc(entry?.reps??'')+'"></label>'+
     '</div>';
     const dialog=ensureBig3DetailDialog();
