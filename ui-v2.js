@@ -19,14 +19,14 @@
     {id:'seated_leg_press',goalKg:120,name:'シーテッド・レッグプレス',desc:'座ってプレートを押し、椅子側が動くタイプ。市ヶ谷店マシンエリア。',muscle:'legs',label:'脚',weight:true,reps:'8'},
     {id:'linear_leg_press',goalKg:160,name:'リニアレッグプレス',desc:'プレートロード式のレッグプレス。市ヶ谷店フリーウェイトエリア。',muscle:'legs',label:'脚',weight:true,reps:'8'},
     {id:'barbell_squat',goalKg:105,name:'スクワット',desc:'バーベルを担いでしゃがみ、脚と臀部を鍛える。腹圧を保ち、セーフティを設定して8回×3セットを目指す。',muscle:'legs',label:'脚・臀部',weight:true,reps:'8',defaultSets:3,defaultWeightKg:50,qualifyReps:8,qualifySets:3},
-    {id:'smith_machine_squat',name:'スミスマシンスクワット',desc:'スミスマシンのレールに沿ってしゃがむ。通常のバーベルスクワットとは別に記録する。重量は使用機種の実効バー重量を含めた総重量で入力する。',muscle:'legs',label:'脚・臀部',weight:true,reps:'8',defaultSets:3,qualifyReps:8,qualifySets:3},
+    {id:'smith_machine_squat',goalKg:105,name:'スミスマシンスクワット',desc:'スミスマシンのレールに沿ってしゃがむ。通常のバーベルスクワットとは別に記録する。重量は使用機種の実効バー重量を含めた総重量で入力する。',muscle:'legs',label:'脚・臀部',weight:true,reps:'8',defaultSets:3,qualifyReps:8,qualifySets:3},
     {id:'leg_press_calf_raise',goalKg:170,name:'レッグプレス・カーフレイズ',desc:'レッグプレスで膝をほぼ固定し、足首だけを動かしてふくらはぎを鍛える。足の前半分をプレートに置き、かかとを下げてからつま先で押す。',muscle:'legs',label:'ふくらはぎ',weight:true,reps:'8'},
     {id:'leg_extension',goalKg:60,name:'レッグ・エクステンション',desc:'膝を伸ばして太ももの前側を鍛える。',muscle:'legs',label:'太もも',weight:true,reps:'8'},
     {id:'seated_leg_curl',goalKg:75,name:'シーテッド・レッグ・カール',desc:'座って膝を曲げ、太ももの裏側を鍛える。',muscle:'legs',label:'ハム',weight:true,reps:'8'},
     {id:'hip_abductor',goalKg:70,name:'ヒップアブダクター',desc:'脚を外側へ開いてお尻の横側を鍛える。',muscle:'legs',label:'臀部',weight:true,reps:'8'},
     {id:'hip_adductor',goalKg:70,name:'ヒップアダクター',desc:'脚を内側へ閉じて内ももを鍛える。',muscle:'legs',label:'内もも',weight:true,reps:'8'},
     {id:'ab_crunch',goalKg:80,name:'アブドミナル',desc:'座って上体を丸め、腹筋を鍛えるマシン。',muscle:'core',label:'腹',weight:true,reps:'8'},
-    {id:'ab_roller',name:'アブローラー',desc:'膝コロを基本に、腹筋で体幹を固定しながらローラーを前へ転がして戻す。腰が反らない範囲で行う。',muscle:'core',label:'腹',weight:false,reps:'8',defaultSets:3},
+    {id:'ab_roller',levelType:'reps',goalMetric:20,unit:'回',name:'アブローラー',desc:'膝コロを基本に、腹筋で体幹を固定しながらローラーを前へ転がして戻す。腰が反らない範囲で行う。',muscle:'core',label:'腹',weight:false,reps:'8',defaultSets:3},
     {id:'rotary_torso',goalKg:120,name:'トーソ・ローテーション',desc:'体幹を固定しながら左右へ回旋して脇腹を鍛える。',muscle:'obliques',label:'脇腹',weight:true,reps:'8'},
     {id:'lat_pulldown',goalKg:60,name:'ラットプルダウン',desc:'頭上のバーを胸方向へ引いて背中を鍛える。',muscle:'back',label:'背中',weight:true,reps:'8'},
     {id:'dead_hang',goalMetric:60,name:'デッドハング',desc:'バーにぶら下がって保持。',muscle:'grip',label:'握力',weight:false,metricLabel:'時間',unit:'秒',reps:'20–40秒'},
@@ -39,21 +39,21 @@
     {id:'chest_supported_row',goalKg:70,name:'アイソラテラル・ロー',desc:'左右独立のレバーを後方へ引くロー。',muscle:'back',label:'背中',weight:true,reps:'8'},
     {id:'high_row_machine',goalKg:70,name:'アイソラテラル・ハイロー',desc:'左右独立の頭上レバーを下方向へ引くハイロー。',muscle:'back',label:'背中',weight:true,reps:'8'},
     {id:'lateral_raise',goalKg:30,name:'ラテラルレイズ',desc:'腕を横へ上げて肩の横側を鍛えるマシン。',muscle:'shoulders',label:'肩',weight:true,reps:'8'},
-    {id:'assisted_dip',name:'アシスト・ディップ',desc:'補助付きディップ。胸・三頭筋を鍛える。補助重量は大きいほど軽くなる。',muscle:'chest',label:'胸・三頭',weight:true,weightLabel:'補助重量',goalDirection:'down',reps:'8'},
-    {id:'assisted_chin',name:'アシスト・チンニング',desc:'補助付き懸垂。背中・二頭筋を鍛える。補助重量は大きいほど軽くなる。',muscle:'back',label:'背中・二頭',weight:true,weightLabel:'補助重量',goalDirection:'down',reps:'8'},
-    {id:'assisted_pull_up',name:'アシストプルアップ',desc:'補助付きのプルアップ（順手）。背中・上腕二頭筋を使い、補助重量を徐々に下げて自重懸垂を目指す。重量欄にはマシンの補助重量を入力する。',muscle:'back',label:'背中・二頭',weight:true,weightLabel:'補助重量',goalDirection:'down',reps:'8',defaultSets:3,qualifyReps:8,qualifySets:3},
+    {id:'assisted_dip',name:'アシスト・ディップ',desc:'補助付きディップ。胸・三頭筋を鍛える。補助重量は大きいほど軽くなる。',muscle:'chest',label:'胸・三頭',weight:true,weightLabel:'補助重量',goalDirection:'down',goalKg:0,reps:'8'},
+    {id:'assisted_chin',name:'アシスト・チンニング',desc:'補助付き懸垂。背中・二頭筋を鍛える。補助重量は大きいほど軽くなる。',muscle:'back',label:'背中・二頭',weight:true,weightLabel:'補助重量',goalDirection:'down',goalKg:0,reps:'8'},
+    {id:'assisted_pull_up',name:'アシストプルアップ',desc:'補助付きのプルアップ（順手）。背中・上腕二頭筋を使い、補助重量を徐々に下げて自重懸垂を目指す。重量欄にはマシンの補助重量を入力する。',muscle:'back',label:'背中・二頭',weight:true,weightLabel:'補助重量',goalDirection:'down',goalKg:0,reps:'8',defaultSets:3,qualifyReps:8,qualifySets:3},
     {id:'biceps_machine',goalKg:47.5,name:'バイセップス',desc:'肘を曲げて上腕二頭筋を鍛えるマシン。',muscle:'arms',label:'二頭',weight:true,reps:'8'},
-    {id:'hammer_curl',name:'ハンマーカール',desc:'プリーチャーカールマシンで上腕をパッドに乗せ、手のひらを向かい合わせて両手で同時に引き上げる。マシンの表示重量をそのまま入力し、両手で1往復を1回と数える。',muscle:'arms',label:'上腕・前腕',weight:true,weightLabel:'表示重量（両手）',reps:'8',defaultSets:3},
+    {id:'hammer_curl',goalKg:47.5,levelStepKg:2.5,name:'ハンマーカール',desc:'プリーチャーカールマシンで上腕をパッドに乗せ、手のひらを向かい合わせて両手で同時に引き上げる。マシンの表示重量をそのまま入力し、両手で1往復を1回と数える。',muscle:'arms',label:'上腕・前腕',weight:true,weightLabel:'表示重量（両手）',reps:'8',defaultSets:3},
     {id:'triceps_machine',goalKg:40,name:'トライセップス',desc:'肘を伸ばして上腕三頭筋を鍛えるマシン。',muscle:'arms',label:'三頭',weight:true,reps:'8'},
-    {id:'triceps_pushdown',name:'トライセプスプッシュダウン',desc:'ケーブルを使い、肘を体側近くに保って前腕を下へ伸ばす。上腕三頭筋を鍛える。',muscle:'arms',label:'三頭',weight:true,reps:'8',defaultSets:3,qualifyReps:8,qualifySets:3},
-    {id:'overhead_triceps_extension',name:'オーバーヘッド・トライセプスエクステンション',desc:'ケーブルを使い、腕を頭上に上げて肘を曲げ伸ばしする。上腕三頭筋の長頭を主に鍛える。',muscle:'arms',label:'三頭',weight:true,reps:'8',defaultSets:3,qualifyReps:8,qualifySets:3},
+    {id:'triceps_pushdown',goalKg:40,levelStepKg:2.5,name:'トライセプスプッシュダウン',desc:'ケーブルを使い、肘を体側近くに保って前腕を下へ伸ばす。上腕三頭筋を鍛える。',muscle:'arms',label:'三頭',weight:true,reps:'8',defaultSets:3,qualifyReps:8,qualifySets:3},
+    {id:'overhead_triceps_extension',goalKg:30,levelStepKg:2.5,name:'オーバーヘッド・トライセプスエクステンション',desc:'ケーブルを使い、腕を頭上に上げて肘を曲げ伸ばしする。上腕三頭筋の長頭を主に鍛える。',muscle:'arms',label:'三頭',weight:true,reps:'8',defaultSets:3,qualifyReps:8,qualifySets:3},
     {id:'treadmill',goalMetric:30,name:'トレッドミル',desc:'ランニング／ウォーキング用。有酸素マシン。市ヶ谷店は8台。',muscle:'cardio',label:'有酸素',weight:false,loadLabel:'—',metricLabel:'時間',unit:'分',reps:'10',defaultSets:1},
     {id:'cross_trainer',goalMetric:30,name:'クロストレーナー',desc:'腕と脚を連動させる低衝撃の有酸素マシン。市ヶ谷店は2台。',muscle:'cardio',label:'有酸素',weight:false,loadLabel:'—',metricLabel:'時間',unit:'分',reps:'10',defaultSets:1},
     {id:'recumbent_bike',goalMetric:30,name:'リカンベントバイク',desc:'背もたれ付きの座位バイク。市ヶ谷店は2台。',muscle:'cardio',label:'有酸素',weight:false,loadLabel:'—',metricLabel:'時間',unit:'分',reps:'10',defaultSets:1},
     {id:'upright_bike',goalMetric:30,name:'アップライトバイク',desc:'一般的な直立姿勢のエアロバイク。市ヶ谷店は2台。',muscle:'cardio',label:'有酸素',weight:false,loadLabel:'—',metricLabel:'時間',unit:'分',reps:'10',defaultSets:1},
-    {id:'back_extension',name:'バックエクステンション',desc:'背面を伸展して脊柱起立筋を中心に鍛える。市ヶ谷店フリーウェイトエリア。',muscle:'back',label:'腰背部',weight:false,reps:'8'},
+    {id:'back_extension',levelType:'reps',goalMetric:20,unit:'回',name:'バックエクステンション',desc:'背面を伸展して脊柱起立筋を中心に鍛える。市ヶ谷店フリーウェイトエリア。',muscle:'back',label:'腰背部',weight:false,reps:'8'},
     {id:'deadlift',goalKg:150,name:'デッドリフト',desc:'床からバーベルを持ち上げる全身の高負荷種目。脚・臀部・ハムストリング・背中・握力を使う。重量Lvは5回×3セットの達成で判定。フォームを優先し、失敗レップまで追い込まない。',muscle:'back',label:'背面・脚',weight:true,reps:'5',defaultSets:3,qualifyReps:5,qualifySets:3},
-    {id:'vertical_jump',name:'垂直ジャンプ',desc:'バスケ・バレー復帰に向けた低回数の跳躍練習。各レップを全力に近い質で行い、着地を静かに安定させる。高さや着地の質が落ちたらそのセットを終了する。',muscle:'legs',label:'脚・跳躍',weight:false,reps:'5',defaultSets:3}
+    {id:'vertical_jump',levelType:'days',goalMetric:10,unit:'回',name:'垂直ジャンプ',desc:'バスケ・バレー復帰に向けた低回数の跳躍練習。各レップを全力に近い質で行い、着地を静かに安定させる。高さや着地の質が落ちたらそのセットを終了する。',muscle:'legs',label:'脚・跳躍',weight:false,reps:'5',defaultSets:3}
   ];
 
   const FLEX_STRENGTH_PLAN={
@@ -681,7 +681,7 @@
   function buildTrainingShareData(){
     const exerciseSnapshot=exercises.map(def=>{
       const target=targets[def.id]||{};
-      const weighted=def.weight&&def.goalDirection!=='down'&&Number.isFinite(Number(def.goalKg));
+      const weighted=usesWeightModes(def);
       const leveled=hasLevelProgress(def);
       const status=leveled?modeStatus(def):null;
       return {
@@ -691,13 +691,13 @@
         note:String(exerciseNotes[def.id]||''),
         target:{weight:target.weight,reps:target.reps,sets:target.sets},
         levelProgress:status?{
-          type:isTimeLevelExercise(def)?'time':'weight',
-          mode:isTimeLevelExercise(def)?null:status.mode,
+          type:levelType(def),
+          mode:weighted?status.mode:null,
           level:status.level,
           currentLevelValue:status.current,
           actualBestValue:status.actual,
           maxValue:status.max,
-          unit:isTimeLevelExercise(def)?(def.unit||''):'kg',
+          unit:levelUnit(def),
           progressPercent:status.pct
         }:null,
         weightProgress:weighted&&status?{
@@ -709,8 +709,8 @@
         }:null,
         bestQualifiedWeightKg:def.weight?achievedWeight(def):null,
         baseLv10GoalKg:Number.isFinite(Number(def.goalKg))?Number(def.goalKg):null,
-        baseLv10GoalTime:Number.isFinite(Number(def.goalMetric))?Number(def.goalMetric):null,
-        qualification:def.weight?qualificationFor(def):null
+        baseLv10GoalTime:isTimeLevelExercise(def)?def.goalMetric:null,
+        qualification:def.weight||def.levelType==='days'?qualificationFor(def):def.levelType==='reps'?{sets:qualificationFor(def).sets}:null
       };
     });
     return {
@@ -783,14 +783,14 @@
   function weightProgressHtml(def,extraClass=''){
     if(!hasLevelProgress(def))return '<span class="exercise-weight-level muted-level">Lv —</span>';
     const s=modeStatus(def);
-    const isTime=isTimeLevelExercise(def);
-    const unit=isTime?(def.unit||''):'kg';
-    const label=isTime?'時間Lv':'重量Lv';
+    const unit=levelUnit(def);
+    const label=levelLabel(def);
     const value=v=>v==null?'—':formatNumber(v)+unit;
-    const modeChip=isTime?'':'<span class="exercise-mode-chip">Mode '+s.mode+'</span>';
+    const progress=def.goalDirection==='down'?value(s.actual)+' → '+value(s.max):value(s.current)+'/'+value(s.max);
+    const modeChip=usesWeightModes(def)?'<span class="exercise-mode-chip">Mode '+s.mode+'</span>':'';
     return '<span class="exercise-weight-progress '+extraClass+'">'+
       modeChip+
-      '<span class="exercise-weight-line">'+label+' '+s.level+'/10 · '+value(s.current)+'/'+value(s.max)+'</span>'+
+      '<span class="exercise-weight-line">'+label+' '+s.level+'/10 · '+progress+'</span>'+
       '<span class="level-progress-bar"><i style="width:'+s.pct+'%"></i></span>'+
       '<span class="level-progress-scale"><b>Lv1 '+value(s.milestones?.[0])+'</b><b>Lv5 '+value(s.milestones?.[4])+'</b><b>Lv10 '+value(s.max)+'</b></span>'+
     '</span>';
@@ -799,8 +799,14 @@
   function exerciseModeControlHtml(def){
     if(!hasLevelProgress(def))return '';
     const st=modeStatus(def);
-    if(isTimeLevelExercise(def)){
-      return '<div class="exercise-mode-control"><div><strong>時間Lv '+st.level+'/10</strong><span>時間種目はMode通過なし</span></div>'+(st.level>=10?'<span class="mode-pass-done">Lv10達成</span>':'')+'</div>';
+    if(!usesWeightModes(def)){
+      const hint={
+        time:'時間種目はMode通過なし',
+        assistance:'8回×3セットを達成した補助重量が少ないほど上昇。補助なしは0kgで記録。',
+        reps:'3セットすべてで達成した回数で判定。',
+        days:'5回×3セットを達成した日を1日1回カウント。'
+      }[levelType(def)];
+      return '<div class="exercise-mode-control"><div><strong>'+levelLabel(def)+' '+st.level+'/10</strong><span>'+hint+'</span></div>'+(st.level>=10?'<span class="mode-pass-done">Lv10達成</span>':'')+'</div>';
     }
     return '<div class="exercise-mode-control" data-mode-exercise="'+def.id+'"><div><strong>Mode '+st.mode+' · Lv '+st.level+'/10</strong><span>Lv10達成後に次のModeへ進めます。</span></div>'+
       (canAdvanceExerciseMode(def)?'<button type="button" class="primary exercise-mode-pass-btn">Lv10通過 → Mode '+(st.mode+1)+'</button>':
@@ -815,7 +821,7 @@
       if(r.exerciseId!==def.id)continue;
       const weight=Number(r.weight);
       const time=Date.parse(r.iso);
-      if(!Number.isFinite(weight)||weight<=0||!Number.isFinite(time))continue;
+      if(!validWeight(def,r.weight)||!Number.isFinite(time))continue;
       if(!best||(def.goalDirection==='down'?weight<best.weight:weight>best.weight)||(weight===best.weight&&time>best.time)){
         best={weight,time,iso:r.iso};
       }
@@ -923,6 +929,13 @@
     };
   }
 
+  // Zero is a valid unassisted lift, never a missing or blank weight.
+  function validWeight(def,raw){
+    if(raw==null||String(raw).trim()==='')return false;
+    const kg=Number(raw);
+    return Number.isFinite(kg)&&(def.goalDirection==='down'?kg>=0:kg>0);
+  }
+
   function qualifiedWeightRecords(def){
     const q=qualificationFor(def);
     return exerciseHistory.flatMap(r=>{
@@ -932,16 +945,16 @@
         // 保存時点の qualificationWeight は旧条件で計算されている可能性がある。
         const details=Array.isArray(r.setsDetail)?r.setsDetail.filter(set=>set.type==='working'):[];
         if(details.length){
-          const weights=details.filter(set=>Number(set.reps)>=q.reps&&Number.isFinite(Number(set.weight))&&Number(set.weight)>0)
+          const weights=details.filter(set=>Number(set.reps)>=q.reps&&validWeight(def,set.weight))
             .map(set=>Number(set.weight))
             .sort((a,b)=>def.goalDirection==='down'?a-b:b-a);
           const weight=weights.length>=q.sets?weights[q.sets-1]:null;
           return weight!=null?[{...r,weight}]:[];
         }
         const weight=Number(r.qualificationWeight);
-        return Number.isFinite(weight)&&weight>0?[{...r,weight}]:[];
+        return validWeight(def,r.qualificationWeight)?[{...r,weight}]:[];
       }
-      return Number(r.sets)>=q.sets&&Number(r.metric)>=q.reps&&Number(r.weight)>0?[r]:[];
+      return Number(r.sets)>=q.sets&&Number(r.metric)>=q.reps&&validWeight(def,r.weight)?[r]:[];
     });
   }
 
@@ -956,8 +969,39 @@
     return !def.weight&&def.metricLabel==='時間'&&Number.isFinite(Number(def.goalMetric))&&Number(def.goalMetric)>0;
   }
 
+  function levelType(def){
+    if(def.weight)return def.goalDirection==='down'?'assistance':'weight';
+    return isTimeLevelExercise(def)?'time':def.levelType;
+  }
+  function usesWeightModes(def){return levelType(def)==='weight';}
+  function levelUnit(def){return def.weight?'kg':(def.levelType==='days'?'日':def.unit);}
+  function levelLabel(def){
+    return {weight:'重量Lv',assistance:'補助重量Lv',time:'時間Lv',reps:'回数Lv',days:'達成日数Lv'}[levelType(def)];
+  }
   function hasLevelProgress(def){
-    return (def.weight&&def.goalDirection!=='down'&&Number.isFinite(Number(def.goalKg)))||isTimeLevelExercise(def);
+    return !!levelType(def)&&levelGoal(def)!=null;
+  }
+
+  function achievedBodyweightMetric(def){
+    const q=qualificationFor(def);
+    const dates=new Set();
+    let best=null;
+    for(const record of exerciseHistory){
+      if(record.exerciseId!==def.id)continue;
+      let reps;
+      if(Array.isArray(record.setsDetail)&&record.setsDetail.length){
+        const working=record.setsDetail.filter(s=>s.type==='working')
+          .map(s=>Number(s.reps)).filter(n=>Number.isInteger(n)&&n>0).sort((a,b)=>b-a);
+        reps=working[q.sets-1];
+      }else if(Number(record.sets)>=q.sets){
+        reps=Number(record.metric??record.reps);
+      }
+      if(!Number.isInteger(reps)||reps<=0)continue;
+      if(def.levelType==='days'){
+        if(reps>=q.reps&&Number.isFinite(Date.parse(record.iso)))dates.add(localDateValue(new Date(record.iso)));
+      }else if(best==null||reps>best)best=reps;
+    }
+    return def.levelType==='days'?(dates.size||null):best;
   }
 
   function achievedTimeMetric(def){
@@ -968,30 +1012,19 @@
   }
 
   function achievedLevelValue(def){
-    return isTimeLevelExercise(def)?achievedTimeMetric(def):achievedWeight(def);
+    if(def.weight)return achievedWeight(def);
+    return isTimeLevelExercise(def)?achievedTimeMetric(def):achievedBodyweightMetric(def);
   }
 
   function levelGoal(def){
-    if(isTimeLevelExercise(def))return Number(def.goalMetric);
-    return exerciseGoal(def);
-  }
-
-  function goalStatus(def,current,goal){
-    if(!Number.isFinite(goal)||goal<=0)return {text:'目標未設定',pct:0,done:false};
-    if(current==null){const q=qualificationFor(def);return {text:q.reps+'回×'+q.sets+'セットの達成記録なし',pct:0,done:false};}
-    if(def.goalDirection==='down'){
-      if(current<=goal)return {text:'達成',pct:100,done:true};
-      const diff=current-goal;
-      return {text:'あと補助 '+formatNumber(diff)+' kg減',pct:Math.max(0,Math.min(99,(goal/current)*100)),done:false};
-    }
-    if(current>=goal)return {text:'達成',pct:100,done:true};
-    return {text:'あと '+formatNumber(goal-current)+' kg',pct:Math.max(0,Math.min(99,(current/goal)*100)),done:false};
+    if(!def.weight)return def.goalMetric;
+    return def.goalDirection==='down'?def.goalKg:exerciseGoal(def);
   }
 
   const MAX_EXERCISE_MODE=4;
   function roundToMachineStep(v){return Math.max(2.5,Math.round(v/2.5)*2.5)}
   function exerciseMode(def){
-    if(isTimeLevelExercise(def))return 1;
+    if(!usesWeightModes(def))return 1;
     const m=Math.max(1,Math.min(MAX_EXERCISE_MODE,Number(exerciseModes[def.id]||1)));
     exerciseModes[def.id]=m;
     return m;
@@ -1007,6 +1040,10 @@
     return roundToMachineStep(v);
   }
   function levelMilestones(def,goal,mode=1){
+    if(def.goalDirection==='down')return Array.from({length:10},(_,i)=>goal+(9-i)*5);
+    if(def.levelType==='reps'||def.levelType==='days')return Array.from({length:10},(_,i)=>(i+1)*goal/10);
+    // Keep all ten levels distinct on lighter machines with 2.5 kg increments.
+    if(def.levelStepKg)return Array.from({length:10},(_,i)=>goal+((mode-1)*9+i-9)*def.levelStepKg);
     if(def.id==='heavy_bench_press'&&mode===1&&Number(goal)>30){
       const start=30;
       return Array.from({length:10},(_,i)=>roundLevelMilestone(def,start+(Number(goal)-start)*(i/9)));
@@ -1014,22 +1051,22 @@
     return modePercents(mode).map(p=>roundLevelMilestone(def,goal*p/100));
   }
   function achievedLevel(def,current,goal,mode=1){
-    if(current==null||!Number.isFinite(goal)||goal<=0)return 0;
+    if(current==null||!Number.isFinite(goal))return 0;
     const ms=levelMilestones(def,goal,mode);
     let lv=0;
-    ms.forEach((value,i)=>{if(current>=value)lv=i+1;});
+    ms.forEach((value,i)=>{if(def.goalDirection==='down'?current<=value:current>=value)lv=i+1;});
     return lv;
   }
   function modeStatus(def){
     const goal=levelGoal(def),mode=exerciseMode(def);
-    if(!goal)return {mode,level:0,current:null,max:null,pct:0,milestones:[]};
+    if(goal==null)return {mode,level:0,current:null,max:null,pct:0,milestones:[]};
     const ms=levelMilestones(def,goal,mode);
     const value=achievedLevelValue(def);
     const level=achievedLevel(def,value,goal,mode);
     return {mode,level,current:level>0?ms[level-1]:null,actual:value,max:ms[9],milestones:ms,pct:Math.max(0,Math.min(100,level*10))};
   }
   function canAdvanceExerciseMode(def){
-    if(isTimeLevelExercise(def))return false;
+    if(!usesWeightModes(def))return false;
     const s=modeStatus(def);
     return s.level>=10&&s.mode<MAX_EXERCISE_MODE;
   }
@@ -1046,7 +1083,7 @@
   function renderWeightGoals(){
     const root=document.querySelector('#weightGoalsGrid');
     if(!root)return;
-    const defs=exercises.filter(e=>e.weight&&e.goalDirection!=='down'&&Number.isFinite(Number(e.goalKg)));
+    const defs=exercises.filter(hasLevelProgress);
     root.innerHTML=defs.map(def=>{
       const s=modeStatus(def);
       return '<article class="weight-goal-item '+(s.level>=10?'done':'')+'" data-mode-exercise="'+def.id+'">'+
@@ -1132,7 +1169,7 @@
 
   function currentExerciseLevel(def){
     const goal=levelGoal(def);
-    return goal?achievedLevel(def,achievedLevelValue(def),goal,exerciseMode(def)):0;
+    return goal!=null?achievedLevel(def,achievedLevelValue(def),goal,exerciseMode(def)):0;
   }
 
   function ensureAchievementPopup(){
@@ -1153,12 +1190,11 @@
     const jumped=Math.max(1,newLevel-oldLevel);
     el.querySelector('.achievement-level').textContent='Lv '+newLevel;
     el.querySelector('.achievement-name').textContent=def.name;
-    if(isTimeLevelExercise(def)){
-      el.querySelector('.achievement-detail').textContent=formatNumber(value)+(def.unit||'')+'達成'+(jumped>1?' · '+jumped+' Lvアップ':'');
-    }else{
-      const q=qualificationFor(def);
-      el.querySelector('.achievement-detail').textContent=formatNumber(value)+' kg · '+q.reps+'回 × '+q.sets+'セット達成'+(jumped>1?' · '+jumped+' Lvアップ':'');
-    }
+    const q=qualificationFor(def);
+    const result=def.weight?
+      (def.goalDirection==='down'?'補助 ':'')+formatNumber(value)+' kg · '+q.reps+'回 × '+q.sets+'セット':
+      formatNumber(value)+levelUnit(def)+(def.levelType==='reps'?' × '+q.sets+'セット':'');
+    el.querySelector('.achievement-detail').textContent=result+'達成'+(jumped>1?' · '+jumped+' Lvアップ':'');
     const burst=el.querySelector('.achievement-burst');
     burst.innerHTML=Array.from({length:18},(_,i)=>'<i style="--i:'+i+';--r:'+(18+(i%7)*5)+'px"></i>').join('');
     el.hidden=false;
@@ -1192,7 +1228,7 @@
     const rowsCount=Math.max(workingCount,lastSlot);
     const rowHtml=(i,entry)=>'<div class="big3-detail-row" data-slot="'+i+'" data-type="'+(hasWarmup&&i===0?'warmup':'working')+'">'+
       '<strong>'+(hasWarmup&&i===0?'アップ':'本番 '+(hasWarmup?i:i+1))+'</strong>'+
-      (def.weight?'<label><span>'+esc(def.weightLabel||'重量')+' (kg)</span><input data-detail-weight inputmode="decimal" type="number" min="0.01" step="any" placeholder="kg" value="'+esc(entry?.weight??(hasWarmup&&i===0?'':targets[id]?.weight??''))+'"></label>':'<div class="big3-detail-bodyweight">自重 / 重量なし</div>')+
+      (def.weight?'<label><span>'+esc(def.weightLabel||'重量')+' (kg)</span><input data-detail-weight inputmode="decimal" type="number" min="'+(def.goalDirection==='down'?'0':'0.01')+'" step="any" placeholder="kg" value="'+esc(entry?.weight??(hasWarmup&&i===0?'':targets[id]?.weight??''))+'"></label>':'<div class="big3-detail-bodyweight">自重 / 重量なし</div>')+
       '<label><span>'+(isTime?'時間 ('+esc(unit)+')':'回数')+'</span><input data-detail-reps inputmode="'+(isTime?'decimal':'numeric')+'" type="number" min="'+(isTime?'0.01':'1')+'" step="'+(isTime?'any':'1')+'" placeholder="'+esc(String(targetReps))+'" value="'+esc(entry?.reps??'')+'"></label>'+
     '</div>';
     const dialog=ensureBig3DetailDialog();
@@ -1227,7 +1263,7 @@
         // 未実施の行には重量だけが仮入力されていても保存しない。
         if(!rawReps.trim())continue;
         const weight=def.weight?Number(rawWeight):null,reps=Number(rawReps);
-        if((def.weight&&(!rawWeight.trim()||!Number.isFinite(weight)||weight<=0))||
+        if((def.weight&&!validWeight(def,rawWeight))||
           !Number.isFinite(reps)||reps<=0||(!isTime&&!Number.isInteger(reps))){
           error.textContent=def.weight?'入力するセットには正しい重量と回数が必要です。':'正しい回数・時間を入力してください。';return;
         }
@@ -1236,7 +1272,7 @@
       const working=details.filter(x=>x.type==='working');
       if(!working.length){error.textContent='本番セットを少なくとも1つ入力してください。';return;}
       const top=working.reduce((a,b)=>def.weight?
-        (b.weight>a.weight||b.weight===a.weight&&b.reps>a.reps?b:a):
+        ((def.goalDirection==='down'?b.weight<a.weight:b.weight>a.weight)||b.weight===a.weight&&b.reps>a.reps?b:a):
         (b.reps>a.reps?b:a));
       const q=qualificationFor(def);
       const qualified=def.weight?working.filter(x=>x.reps>=q.reps).map(x=>x.weight).sort((a,b)=>def.goalDirection==='down'?a-b:b-a):[];
@@ -1265,7 +1301,7 @@
       const previousNotified=Number(weightAchievements[key]||0);
       if(newLevel>Math.max(wasLevel,previousNotified)){
         weightAchievements[key]=newLevel;saveWeightAchievements();
-        showWeightAchievement(def,wasLevel,newLevel,isTime?top.reps:qualificationWeight);
+        showWeightAchievement(def,Math.max(wasLevel,previousNotified),newLevel,achievedLevelValue(def));
       }
       showToast(def.name+'のセット記録を保存しました');
     });
@@ -1279,7 +1315,7 @@
     if(!def||!t)return;
 
     const weight=def.weight?Number(t.weight):null;
-    if(def.weight&&(!Number.isFinite(weight)||weight<=0)){
+    if(def.weight&&!validWeight(def,t.weight)){
       setSaveStatus(box,'重量を入力してください',true);
       return;
     }
@@ -1309,16 +1345,14 @@
     renderExerciseHistory();
     renderWeightGoals();
     renderTrainingModes();
-    const q=qualificationFor(def);
-    const levelQualified=isTimeLevelExercise(def)||(def.weight&&def.goalDirection!=='down'&&Number(t.sets)>=q.sets&&metric>=q.reps);
-    if(hasLevelProgress(def)&&levelQualified){
+    if(hasLevelProgress(def)){
       const newLevel=currentExerciseLevel(def);
       const notified=Number(weightAchievements[achievementKey]||0);
       const baseline=Math.max(oldLevel,notified);
       if(newLevel>baseline){
         weightAchievements[achievementKey]=newLevel;
         saveWeightAchievements();
-        showWeightAchievement(def,baseline,newLevel,isTimeLevelExercise(def)?metric:weight);
+        showWeightAchievement(def,baseline,newLevel,achievedLevelValue(def));
       }
     }
   }
@@ -1350,7 +1384,7 @@
 
     const panel=document.createElement('div');
     panel.id='exerciseProgressPanel';
-    panel.innerHTML='<div class="section-head progress-head"><div><p class="eyebrow">PROGRESS</p><h2>重量・記録推移</h2><p class="muted progress-note">重量種目は保存したkgを時系列グラフで追跡します。時間種目は時間の推移を表示します。</p></div><label class="select-label">種目<select id="exerciseProgressSelect"></select></label></div><div id="exerciseProgressSummary" class="chart-stats"></div><div id="exerciseProgressCurve" class="exercise-progress-curve"></div><div id="exerciseProgressRows" class="exercise-progress-rows"></div>';
+    panel.innerHTML='<div class="section-head progress-head"><div><p class="eyebrow">PROGRESS</p><h2>重量・記録推移</h2><p class="muted progress-note">種目ごとに重量・補助重量・回数・時間の推移を表示します。</p></div><label class="select-label">種目<select id="exerciseProgressSelect"></select></label></div><div id="exerciseProgressSummary" class="chart-stats"></div><div id="exerciseProgressCurve" class="exercise-progress-curve"></div><div id="exerciseProgressRows" class="exercise-progress-rows"></div>';
     card.appendChild(panel);
 
     const sel=panel.querySelector('#exerciseProgressSelect');
@@ -1381,10 +1415,10 @@
     const values=data.map(r=>def.weight?Number(r.weight):Number(r.metric)).filter(Number.isFinite);
     const latest=data[data.length-1];
     const latestValue=def.weight?Number(latest.weight):Number(latest.metric);
-    const best=def.weight?Math.max(...values):Math.max(...values);
+    const best=def.goalDirection==='down'?Math.min(...values):Math.max(...values);
     const first=values[0];
-    const unit=def.weight?'kg':(def.unit||'秒');
-    summary.innerHTML='<article><span>最新</span><strong>'+latestValue+unit+'</strong></article><article><span>最高</span><strong>'+best+unit+'</strong></article><article><span>初回比</span><strong>'+((latestValue-first)>0?'+':'')+(latestValue-first)+unit+'</strong></article>';
+    const unit=def.weight?'kg':def.unit;
+    summary.innerHTML='<article><span>最新</span><strong>'+latestValue+unit+'</strong></article><article><span>'+(def.goalDirection==='down'?'最小補助':'最高')+'</span><strong>'+best+unit+'</strong></article><article><span>初回比</span><strong>'+((latestValue-first)>0?'+':'')+(latestValue-first)+unit+'</strong></article>';
 
     chart.innerHTML=buildCurveSvg(data,def);
     rows.innerHTML='<div class="progress-log-head"><span>日付</span><span>負荷</span><span>レップ/時間</span><span>セット</span></div>'+[...data].reverse().map(r=>'<div class="progress-log-row"><span>'+formatDate(r.iso)+'</span><span>'+(def.weight?r.weight+' kg':'自重')+'</span><span>'+esc(r.reps)+'</span><span>'+r.sets+'</span></div>').join('');
@@ -1427,7 +1461,7 @@
     root.innerHTML=[...exerciseHistory].sort((a,b)=>new Date(b.iso)-new Date(a.iso)).slice(0,60).map(r=>{
       const def=exercises.find(e=>e.id===r.exerciseId)||{name:r.exerciseName||r.exerciseId,weight:r.weight!=null};
       const info=(r.weight!=null?r.weight+' kg':(def.loadLabel||'自重'))+' · '+esc(r.reps)+(def.unit&&!String(r.reps).includes(def.unit)?' '+def.unit:'')+' · '+r.sets+' set';
-      const detail=Array.isArray(r.setsDetail)?'<details class="big3-history-detail"><summary>セット明細</summary><ol>'+r.setsDetail.map(x=>'<li>'+(x.type==='warmup'?'アップ':'本番 '+x.slot)+'：'+esc(x.weight)+' kg × '+esc(x.reps)+'回</li>').join('')+'</ol></details>':'';
+      const detail=Array.isArray(r.setsDetail)?'<details class="big3-history-detail"><summary>セット明細</summary><ol>'+r.setsDetail.map(x=>'<li>'+(x.type==='warmup'?'アップ':'本番 '+x.slot)+'：'+(def.weight?esc(x.weight)+' kg × ':'')+esc(x.reps)+(def.unit||'回')+'</li>').join('')+'</ol></details>':'';
       return '<div class="exercise-history-row"><span>'+formatDateTime(r.iso)+'</span><strong>'+esc(def.name)+'</strong><div class="exercise-history-description">'+info+detail+'</div></div>';
     }).join('');
   }
@@ -1449,11 +1483,7 @@
         if(title&&!el.querySelector('.muscle-badge'))title.insertAdjacentHTML('beforebegin',badge(def));
         const meta=el.querySelector('.exercise-meta');
         if(meta&&!el.querySelector('.popup-weight-level')){
-          if(def.weight&&def.goalDirection!=='down'&&Number.isFinite(Number(def.goalKg))){
-            meta.insertAdjacentHTML('beforeend','<span class="popup-weight-level">'+weightProgressHtml(def,'popup-weight-progress')+'</span>');
-          }else{
-            meta.insertAdjacentHTML('beforeend','<span class="popup-weight-level">重量Lv —</span>');
-          }
+          meta.insertAdjacentHTML('beforeend','<span class="popup-weight-level">'+weightProgressHtml(def,'popup-weight-progress')+'</span>');
         }
       });
     };
