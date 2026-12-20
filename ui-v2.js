@@ -44,6 +44,8 @@
     {id:'assisted_pull_up',name:'アシストプルアップ',desc:'補助付きのプルアップ（順手）。背中・上腕二頭筋を使い、補助重量を徐々に下げて自重懸垂を目指す。重量欄にはマシンの補助重量を入力する。',muscle:'back',label:'背中・二頭',weight:true,weightLabel:'補助重量',goalDirection:'down',goalKg:0,reps:'8',defaultSets:3,qualifyReps:8,qualifySets:3},
     {id:'biceps_machine',goalKg:47.5,name:'バイセップス',desc:'肘を曲げて上腕二頭筋を鍛えるマシン。',muscle:'arms',label:'二頭',weight:true,reps:'8'},
     {id:'hammer_curl',goalKg:47.5,levelStepKg:2.5,name:'ハンマーカール',desc:'プリーチャーカールマシンで上腕をパッドに乗せ、手のひらを向かい合わせて両手で同時に引き上げる。マシンの表示重量をそのまま入力し、両手で1往復を1回と数える。',muscle:'arms',label:'上腕・前腕',weight:true,weightLabel:'表示重量（両手）',reps:'8',defaultSets:3},
+    {id:'wrist_curl',goalKg:15,levelStepKg:1,name:'リストカール',aliases:'Wrist Curl',desc:'前腕を台に置き、手のひらを上に向けて手首を曲げる。前腕の屈筋群を鍛える。',muscle:'arms',label:'前腕・屈筋',weight:true,reps:'8',defaultSets:3},
+    {id:'wrist_extension',goalKg:10,levelStepKg:1,name:'リストエクステンション',aliases:'Wrist Extension リバースリストカール',desc:'前腕を台に置き、手のひらを下に向けて手の甲を持ち上げる。前腕の伸筋群を鍛える。',muscle:'arms',label:'前腕・伸筋',weight:true,reps:'8',defaultSets:3},
     {id:'triceps_machine',goalKg:40,name:'トライセップス',desc:'肘を伸ばして上腕三頭筋を鍛えるマシン。',muscle:'arms',label:'三頭',weight:true,reps:'8'},
     {id:'triceps_pushdown',goalKg:40,levelStepKg:2.5,name:'トライセプスプッシュダウン',desc:'ケーブルを使い、肘を体側近くに保って前腕を下へ伸ばす。上腕三頭筋を鍛える。',muscle:'arms',label:'三頭',weight:true,reps:'8',defaultSets:3,qualifyReps:8,qualifySets:3},
     {id:'overhead_triceps_extension',goalKg:30,levelStepKg:2.5,name:'オーバーヘッド・トライセプスエクステンション',desc:'ケーブルを使い、腕を頭上に上げて肘を曲げ伸ばしする。上腕三頭筋の長頭を主に鍛える。',muscle:'arms',label:'三頭',weight:true,reps:'8',defaultSets:3,qualifyReps:8,qualifySets:3},
@@ -890,7 +892,7 @@
     const q=String(ui.exerciseSearch||'').trim().toLocaleLowerCase('ja');
     const part=ui.exercisePart||'all';
     const filtered=exercises.filter(e=>{
-      const searchMatch=!q||[e.name,e.label,e.desc,e.muscle].some(v=>String(v||'').toLocaleLowerCase('ja').includes(q));
+      const searchMatch=!q||[e.name,e.aliases,e.label,e.desc,e.muscle].some(v=>String(v||'').toLocaleLowerCase('ja').includes(q));
       return searchMatch&&matchesExercisePart(e,part);
     });
     document.querySelectorAll('[data-exercise-part]').forEach(b=>b.classList.toggle('active',b.dataset.exercisePart===part));
@@ -1042,7 +1044,7 @@
   function levelMilestones(def,goal,mode=1){
     if(def.goalDirection==='down')return Array.from({length:10},(_,i)=>goal+(9-i)*5);
     if(def.levelType==='reps'||def.levelType==='days')return Array.from({length:10},(_,i)=>(i+1)*goal/10);
-    // Keep all ten levels distinct on lighter machines with 2.5 kg increments.
+    // Keep all ten levels distinct for exercises with a fixed weight increment.
     if(def.levelStepKg)return Array.from({length:10},(_,i)=>goal+((mode-1)*9+i-9)*def.levelStepKg);
     if(def.id==='heavy_bench_press'&&mode===1&&Number(goal)>30){
       const start=30;
