@@ -43,7 +43,7 @@
     {id:'assisted_chin',name:'アシスト・チンニング',desc:'補助付き懸垂。背中・二頭筋を鍛える。補助重量は大きいほど軽くなる。',muscle:'back',label:'背中・二頭',weight:true,weightLabel:'補助重量',goalDirection:'down',reps:'8'},
     {id:'assisted_pull_up',name:'アシストプルアップ',desc:'補助付きのプルアップ（順手）。背中・上腕二頭筋を使い、補助重量を徐々に下げて自重懸垂を目指す。重量欄にはマシンの補助重量を入力する。',muscle:'back',label:'背中・二頭',weight:true,weightLabel:'補助重量',goalDirection:'down',reps:'8',defaultSets:3,qualifyReps:8,qualifySets:3},
     {id:'biceps_machine',goalKg:47.5,name:'バイセップス',desc:'肘を曲げて上腕二頭筋を鍛えるマシン。',muscle:'arms',label:'二頭',weight:true,reps:'8'},
-    {id:'hammer_curl',name:'ハンマーカール',desc:'手のひらを向かい合わせ、肘を体側に保ってダンベルを持ち上げる。重量は片手分、回数は片腕ごとに記録する。',muscle:'arms',label:'上腕・前腕',weight:true,weightLabel:'片手の重量',reps:'8',defaultSets:3},
+    {id:'hammer_curl',name:'ハンマーカール',desc:'プリーチャーカールマシンで上腕をパッドに乗せ、手のひらを向かい合わせて両手で同時に引き上げる。マシンの表示重量をそのまま入力し、両手で1往復を1回と数える。',muscle:'arms',label:'上腕・前腕',weight:true,weightLabel:'表示重量（両手）',reps:'8',defaultSets:3},
     {id:'triceps_machine',goalKg:40,name:'トライセップス',desc:'肘を伸ばして上腕三頭筋を鍛えるマシン。',muscle:'arms',label:'三頭',weight:true,reps:'8'},
     {id:'triceps_pushdown',name:'トライセプスプッシュダウン',desc:'ケーブルを使い、肘を体側近くに保って前腕を下へ伸ばす。上腕三頭筋を鍛える。',muscle:'arms',label:'三頭',weight:true,reps:'8',defaultSets:3,qualifyReps:8,qualifySets:3},
     {id:'overhead_triceps_extension',name:'オーバーヘッド・トライセプスエクステンション',desc:'ケーブルを使い、腕を頭上に上げて肘を曲げ伸ばしする。上腕三頭筋の長頭を主に鍛える。',muscle:'arms',label:'三頭',weight:true,reps:'8',defaultSets:3,qualifyReps:8,qualifySets:3},
