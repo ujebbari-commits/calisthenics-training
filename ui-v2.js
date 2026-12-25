@@ -34,6 +34,7 @@
     {id:'rear_delt',goalKg:40,name:'リア・デルトイド',desc:'腕を後方へ開いて肩の後ろ側を鍛える。同じ複合マシンの逆向き動作。',muscle:'shoulders',label:'肩後部',weight:true,reps:'8'},
     {id:'chest_press',goalKg:60,name:'チェスト・プレス',desc:'座って前へ押して胸を鍛える。',muscle:'chest',label:'胸',weight:true,reps:'8'},
     {id:'heavy_bench_press',goalKg:80,name:'ベンチプレス',desc:'週5回。Day 1〜4はアップ1＋4×5、Day 5はアップ1＋3×5。休憩4分。セーフティを使い、フォームを優先する。',muscle:'chest',label:'胸・三頭',weight:true,reps:'5',defaultSets:4,qualifyReps:5,qualifySets:3},
+    {id:'incline_bench_press',goalKg:60,name:'インクラインベンチプレス',aliases:'Incline Bench Press インクライン・ベンチプレス',desc:'背もたれを起こしたベンチに仰向けになり、胸の上部に向けてバーを下ろして押し上げる。大胸筋上部を中心に鍛える。重量はバー込みの総重量を入力する。',muscle:'chest',label:'胸上部・三頭',weight:true,weightLabel:'総重量（バー込み）',reps:'8',defaultSets:3,hasWarmup:true},
     {id:'shoulder_press',goalKg:40,name:'ショルダー・プレス',desc:'座って頭上へ押して肩を鍛える。',muscle:'shoulders',label:'肩',weight:true,reps:'8'},
     {id:'seated_row',goalKg:60,name:'シーテッド・ロー',desc:'座ってハンドルを身体へ引き、背中を鍛える。',muscle:'back',label:'背中',weight:true,reps:'8'},
     {id:'chest_supported_row',goalKg:70,name:'アイソラテラル・ロー',desc:'左右独立のレバーを後方へ引くロー。',muscle:'back',label:'背中',weight:true,reps:'8'},
@@ -1222,7 +1223,7 @@
     if(!exerciseById(id))return;
     const def=exerciseById(id),day=selectedFixedDay(),dateValue=currentBuffetDate();
     const plan=day.items.find(item=>item[0]===id);
-    const hasWarmup=BIG3_IDS.has(id);
+    const hasWarmup=BIG3_IDS.has(id)||def.hasWarmup===true;
     const isTime=!def.weight&&(def.metricLabel==='時間'||def.id==='dead_hang');
     const unit=isTime?(def.unit||'秒'):'回';
     const workingCount=plan?plan[2]:Math.max(1,Number(targets[id]?.sets||def.defaultSets||3));
