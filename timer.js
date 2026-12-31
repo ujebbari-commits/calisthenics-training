@@ -9,11 +9,12 @@
         duration:Math.max(1,Math.min(3600,Number(raw.duration)||90)),
         quickSingle:Math.max(1,Math.min(3600,Number(raw.quickSingle)||35)),
         quickDouble:Math.max(1,Math.min(3600,Number(raw.quickDouble)||65)),
+        intervalChimes:raw.intervalChimes!==false,
         sinkId:String(raw.sinkId||''),
         sinkLabel:String(raw.sinkLabel||'')
       };
     }catch{
-      return {duration:90,quickSingle:35,quickDouble:65,sinkId:'',sinkLabel:''};
+      return {duration:90,quickSingle:35,quickDouble:65,intervalChimes:true,sinkId:'',sinkLabel:''};
     }
   };
 
@@ -30,6 +31,7 @@
   let quickTapTimer=null;
   let trackUrl='';
   let trackDuration=0;
+  let trackChimes=null;
   let mediaPlaying=false;
   let fallbackPreviousRemaining=remaining;
 
@@ -103,10 +105,11 @@
 
     // Any duration: sound whenever remaining time crosses a positive multiple of 10.
     // Exact starting time is excluded, so 60 seconds starts silently and first chime is at 50.
-    let marker=Math.floor((seconds-.001)/10)*10;
-    for(;marker>=10;marker-=10){
-      const elapsed=seconds-marker;
-      addTone(samples,sampleRate,elapsed,.24,880,.30);
+    if(prefs.intervalChimes){
+      for(let marker=Math.floor((seconds-.001)/10)*10;marker>=10;marker-=10){
+        const elapsed=seconds-marker;
+        addTone(samples,sampleRate,elapsed,.24,880,.30);
+      }
     }
 
     // Different completion sound begins exactly at 0 remaining.
@@ -151,20 +154,18 @@
     }catch{}
   };
 
-  const prepareTrack=async(seconds,elapsed=0)=>{
+  const prepareTrack=async(seconds)=>{
     seconds=Math.max(1,Math.min(3600,Number(seconds)||1));
-    if(trackDuration!==seconds||!timerAudio.src){
+    if(trackDuration!==seconds||trackChimes!==prefs.intervalChimes||!timerAudio.src){
       timerAudio.pause();
       if(trackUrl)URL.revokeObjectURL(trackUrl);
       trackUrl=makeTimerTrackUrl(seconds);
       trackDuration=seconds;
+      trackChimes=prefs.intervalChimes;
       timerAudio.src=trackUrl;
       timerAudio.load();
     }
     await applyOutput(timerAudio);
-    try{
-      timerAudio.currentTime=Math.max(0,Math.min(seconds,Number(elapsed)||0));
-    }catch{}
   };
 
   const setMediaSessionState=state=>{
@@ -208,6 +209,8 @@
     .timer-custom input{width:100%}
     .timer-audio-box{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px;align-items:center;margin-top:18px;padding:14px;background:var(--surface2);border:1px solid var(--line);border-radius:14px}
     .timer-audio-box p{margin:5px 0 0;font-size:.78rem}
+    .timer-chimes{display:flex;align-items:center;gap:10px;min-height:44px;font-size:.9rem;font-weight:700;cursor:pointer}
+    .timer-chimes input{margin:0;padding:0;width:20px;height:20px;accent-color:var(--accent);cursor:pointer}
     .timer-audio-note{color:var(--muted);opacity:.9}
     .timer-audio-actions{display:grid;gap:6px}
     .timer-audio-actions button{white-space:nowrap}.quick-timer-settings{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:10px;align-items:end;margin-top:14px;padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--surface2)}.quick-timer-settings label{display:grid;gap:5px;color:var(--muted);font-size:.76rem}.quick-timer-settings input{width:100%}.quick-timer-settings-status{grid-column:1/-1;color:var(--accent);font-size:.76rem;min-height:1em}
@@ -251,8 +254,9 @@
     <div class="timer-audio-box">
       <div>
         <strong>タイマー音</strong>
+        <label class="timer-chimes"><input id="restTimerChimes" type="checkbox">10秒ごとの経過音</label>
         <p id="restTimerAudioStatus" class="muted"></p>
-        <p class="timer-audio-note">時間ボタンを押すと即開始します。残り10秒ごとに音が鳴り、終了時は対応端末で振動します。Web版のため端末やブラウザの制限により、ロック中は音声・振動が動作しない場合があります。</p>
+        <p class="timer-audio-note">時間ボタンを押すとすぐに開始します。経過音をオフにしても終了音は鳴り、対応端末では振動します。端末やブラウザによっては、画面ロック中に音や振動が作動しない場合があります。</p>
       </div>
       <div class="timer-audio-actions">
         <button type="button" id="restTimerOutputBtn" class="secondary">出力先を固定</button>
@@ -325,6 +329,8 @@
   const setBtn=card.querySelector('#restTimerSetBtn');
   const outputBtn=card.querySelector('#restTimerOutputBtn');
   const testBtn=card.querySelector('#restTimerTestBtn');
+  const chimes=card.querySelector('#restTimerChimes');
+  chimes.checked=prefs.intervalChimes;
   const audioStatus=card.querySelector('#restTimerAudioStatus');
 
   const render=()=>{
@@ -363,7 +369,7 @@
   };
 
   const fallbackChimes=(previous,current)=>{
-    if(mediaPlaying)return;
+    if(mediaPlaying||!prefs.intervalChimes)return;
     const first=Math.floor((duration-.001)/10)*10;
     for(let marker=first;marker>=10;marker-=10){
       if(previous>marker&&current<=marker){
@@ -390,7 +396,7 @@
       const el=new Audio(warningFallbackUrl);
       el.playsInline=true;
       await applyOutput(el);
-      await el.play();
+      if(prefs.intervalChimes)await el.play();
     }catch{}
   };
 
@@ -445,30 +451,17 @@
     tickId=setInterval(sync,250);
   };
 
-  const startTimer=async()=>{
-    if(running)return;
-    if(remaining<=0)remaining=duration;
-    const selectedDuration=duration;
-    const elapsed=Math.max(0,selectedDuration-remaining);
+  const playTimerTrack=async()=>{
     const token=++runToken;
-
-    // Begin the countdown synchronously on the actual button click.
-    endAt=Date.now()+remaining*1000;
-    fallbackPreviousRemaining=remaining;
-    running=true;
-    startTick();
-    requestWakeLock();
-    render();
-
+    mediaPlaying=false;
     try{
-      await prepareTrack(selectedDuration,elapsed);
+      await prepareTrack(duration);
       if(!running||token!==runToken)return;
+      // Keep the original deadline when the chime setting changes mid-countdown.
+      timerAudio.currentTime=Math.max(0,Math.min(duration,duration-(endAt-Date.now())/1000));
       timerAudio.muted=false;
       await timerAudio.play();
-      if(!running||token!==runToken){
-        timerAudio.pause();
-        return;
-      }
+      if(!running||token!==runToken)return;
       mediaPlaying=true;
       setMediaSessionState('playing');
     }catch{
@@ -476,6 +469,18 @@
       mediaPlaying=false;
       setMediaSessionState('none');
     }
+  };
+
+  const startTimer=()=>{
+    if(running)return;
+    if(remaining<=0)remaining=duration;
+    endAt=Date.now()+remaining*1000;
+    fallbackPreviousRemaining=remaining;
+    running=true;
+    startTick();
+    requestWakeLock();
+    render();
+    playTimerTrack();
   };
 
   const pauseTimer=()=>{
@@ -630,6 +635,11 @@
   });
   outputBtn.addEventListener('click',configureOutput);
   testBtn.addEventListener('click',testFinal);
+  chimes.addEventListener('change',()=>{
+    prefs.intervalChimes=chimes.checked;
+    savePrefs();
+    if(running&&endAt>Date.now())playTimerTrack();
+  });
 
   tab.addEventListener('click',event=>{
     event.preventDefault();
