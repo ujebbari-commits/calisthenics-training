@@ -45,8 +45,8 @@
     {id:'assisted_pull_up',name:'アシストプルアップ',desc:'補助付きのプルアップ（順手）。背中・上腕二頭筋を使い、補助重量を徐々に下げて自重懸垂を目指す。重量欄にはマシンの補助重量を入力する。',muscle:'back',label:'背中・二頭',weight:true,weightLabel:'補助重量',goalDirection:'down',goalKg:0,reps:'8',defaultSets:3,qualifyReps:8,qualifySets:3},
     {id:'biceps_machine',goalKg:47.5,name:'バイセップス',desc:'肘を曲げて上腕二頭筋を鍛えるマシン。',muscle:'arms',label:'二頭',weight:true,reps:'8'},
     {id:'hammer_curl',goalKg:47.5,levelStepKg:2.5,name:'ハンマーカール',desc:'プリーチャーカールマシンで上腕をパッドに乗せ、手のひらを向かい合わせて両手で同時に引き上げる。マシンの表示重量をそのまま入力し、両手で1往復を1回と数える。',muscle:'arms',label:'上腕・前腕',weight:true,weightLabel:'表示重量（両手）',reps:'8',defaultSets:3},
-    {id:'wrist_curl',goalKg:62.5,levelStepKg:2.5,name:'リストカール',aliases:'Wrist Curl',desc:'手のひらを上に向けて両手でバーベルを握り、前腕を台に固定して手首を曲げる。前腕の屈筋群を鍛える。重量はバー込みで入力（例：バー20kg＋左右15kgずつ＝50kg）。',muscle:'arms',label:'前腕・屈筋',weight:true,weightLabel:'総重量（バー込み）',reps:'8',defaultSets:3},
-    {id:'wrist_extension',goalKg:10,levelStepKg:1,name:'リストエクステンション',aliases:'Wrist Extension リバースリストカール',desc:'前腕を台に置き、手のひらを下に向けて手の甲を持ち上げる。前腕の伸筋群を鍛える。',muscle:'arms',label:'前腕・伸筋',weight:true,reps:'8',defaultSets:3},
+    {id:'wrist_curl',goalKg:62.5,levelStepKg:2.5,name:'リストカール',aliases:'Wrist Curl',desc:'手のひらを上に向け、前腕を台に固定して手首を曲げる。前腕の屈筋群を鍛える。バーベルならバー込みの総重量を左右に分けて入力する。',muscle:'arms',label:'前腕・屈筋',weight:true,sideWeight:'sum',reps:'8',defaultSets:3},
+    {id:'wrist_extension',goalKg:10,levelStepKg:1,name:'リストエクステンション',aliases:'Wrist Extension リバースリストカール',desc:'前腕を台に置き、手のひらを下に向けて手の甲を持ち上げる。前腕の伸筋群を鍛える。',muscle:'arms',label:'前腕・伸筋',weight:true,sideWeight:'min',reps:'8',defaultSets:3},
     {id:'triceps_machine',goalKg:40,name:'トライセップス',desc:'肘を伸ばして上腕三頭筋を鍛えるマシン。',muscle:'arms',label:'三頭',weight:true,reps:'8'},
     {id:'triceps_pushdown',goalKg:40,levelStepKg:2.5,name:'トライセプスプッシュダウン',desc:'ケーブルを使い、肘を体側近くに保って前腕を下へ伸ばす。上腕三頭筋を鍛える。',muscle:'arms',label:'三頭',weight:true,reps:'8',defaultSets:3,qualifyReps:8,qualifySets:3},
     {id:'overhead_triceps_extension',goalKg:30,levelStepKg:2.5,name:'オーバーヘッド・トライセプスエクステンション',desc:'ケーブルを使い、腕を頭上に上げて肘を曲げ伸ばしする。上腕三頭筋の長頭を主に鍛える。',muscle:'arms',label:'三頭',weight:true,reps:'8',defaultSets:3,qualifyReps:8,qualifySets:3},
@@ -201,9 +201,39 @@
     daysPerWeek:Math.max(3,Math.min(7,Number(rawFlexPlanPrefs.daysPerWeek)||FLEX_STRENGTH_PLAN.defaultDaysPerWeek))
   };
 
+  const weightSides=[['weightRight','右'],['weightLeft','左']];
+  // Keep the existing single value for levels and charts. Never infer sides from a legacy weight.
+  function sideLoad(def,source){
+    const {weightRight,weightLeft}=source;
+    if(!validWeight(def,weightRight)||!validWeight(def,weightLeft))return null;
+    const right=Number(weightRight),left=Number(weightLeft);
+    const weight=def.sideWeight==='sum'?Number((right+left).toFixed(6)):Math.min(right,left);
+    return {weightRight:right,weightLeft:left,weight};
+  }
+  function weightText(def,source){
+    if(!def.weight)return def.loadLabel||'自重';
+    if(!def.sideWeight)return source.weight==null||source.weight===''?'未設定':source.weight+' kg';
+    if(weightSides.some(([key])=>validWeight(def,source[key]))){
+      return weightSides.map(([key,label])=>label+' '+(validWeight(def,source[key])?Number(source[key])+' kg':'—')).join(' / ');
+    }
+    return validWeight(def,source.weight)?'旧記録 '+Number(source.weight)+' kg':'未設定';
+  }
+  function sideBasis(def){
+    return def.sideWeight==='sum'?'左右の合計':'左右の軽い方';
+  }
+  function updateSideTarget(def){
+    if(def.sideWeight){
+      const target=targets[def.id];
+      target.weight=sideLoad(def,target)?.weight??'';
+    }
+  }
+
   for(const e of exercises){
     const old=targets[e.id]||legacy[e.id]||{};
     const migratedReps=(old.reps==='8–12'||old.reps==='8-12')?e.reps:(old.reps||e.reps); targets[e.id]={weight:old.weight??e.defaultWeightKg??'',reps:migratedReps,sets:Math.max(1,Number(old.sets||e.defaultSets||3))};
+    if(e.sideWeight){
+      for(const [key] of weightSides)targets[e.id][key]=old[key]??'';
+    }
   }
   const saveTargets=()=>localStorage.setItem(TARGET_KEY,JSON.stringify(targets));
   const saveUi=()=>localStorage.setItem(UI_KEY,JSON.stringify(ui));
@@ -424,7 +454,7 @@
     const e=exerciseById(replacementId);
     if(!e)return '';
     const t=targets[e.id];
-    const weight=e.weight?(t.weight===''?'未設定':esc(t.weight)+' kg'):(e.loadLabel||'自重');
+    const weight=esc(weightText(e,t));
     return '<div class="today-replacement-wrap"><p class="today-replacement-label">代替種目</p>'+
       '<article class="simple-exercise today-replacement-card" data-exercise-id="'+e.id+'">'+
         '<div class="simple-exercise-summary today-replacement-summary">'+
@@ -695,7 +725,8 @@
         name:def.name,
         bodyPart:def.label,
         note:String(exerciseNotes[def.id]||''),
-        target:{weight:target.weight,reps:target.reps,sets:target.sets},
+        target:{...target},
+        ...(def.sideWeight?{weightBasis:sideBasis(def)}:{}),
         levelProgress:status?{
           type:levelType(def),
           mode:weighted?status.mode:null,
@@ -822,6 +853,17 @@
 
   function exerciseRecordBestHtml(def){
     if(!def.weight)return '';
+    if(def.sideWeight){
+      const entries=exerciseHistory.filter(r=>r.exerciseId===def.id)
+        .flatMap(r=>(Array.isArray(r.setsDetail)?r.setsDetail:[r]).filter(x=>x.type!=='warmup').map(x=>({...x,iso:r.iso})));
+      const sides=weightSides.map(([key,label])=>{
+        const best=entries.filter(x=>validWeight(def,x[key])).sort((a,b)=>b[key]-a[key]||Date.parse(b.iso)-Date.parse(a.iso))[0];
+        return '<div class="exercise-record-best"><span>'+label+'の最高重量</span>'+
+          (best?'<strong>'+Number(best[key])+' kg</strong><time>'+formatDate(best.iso)+'</time>':'<strong>記録なし</strong>')+'</div>';
+      }).join('');
+      const old=entries.filter(x=>x.weightRight==null&&validWeight(def,x.weight)).map(x=>Number(x.weight));
+      return sides+(old.length?'<div class="exercise-record-best">旧記録の最高重量 <strong>'+Math.max(...old)+' kg</strong></div>':'');
+    }
     let best=null;
     for(const r of exerciseHistory){
       if(r.exerciseId!==def.id)continue;
@@ -839,10 +881,12 @@
   }
 
   function exerciseEditorHtml(e,t){
-    return '<div class="simple-editor">'+
-      (e.weight?field(e.weightLabel||'重量','weight',t.weight,'number','kg'):'<div class="simple-static"><span>負荷</span><strong>'+(e.loadLabel||'自重')+'</strong></div>')+
+    return '<div class="simple-editor'+(e.sideWeight?' side-editor':'')+'">'+
+      (e.sideWeight?weightSides.map(([key,label])=>field('重量（'+label+'）',key,t[key],'number','kg')).join(''):
+       e.weight?field(e.weightLabel||'重量','weight',t.weight,'number','kg'):'<div class="simple-static"><span>負荷</span><strong>'+(e.loadLabel||'自重')+'</strong></div>')+
       field(e.metricLabel||(e.id==='dead_hang'?'時間':'レップ'),'reps',t.reps,'text',e.unit||'')+
       field('セット','sets',t.sets,'number','')+
+      (e.sideWeight?'<small class="side-hint">レベルとグラフは'+sideBasis(e)+'で計算します。</small>':'')+
       '<div class="simple-editor-actions"><span class="save-record-status" aria-live="polite"></span><button type="button" class="secondary detail-exercise-record">詳細入力</button><button type="button" class="primary save-exercise-record">保存</button></div>'+
       exerciseRecordBestHtml(e)+
       '<label class="exercise-note-field"><span>注釈 <small>自動保存</small></span><textarea class="exercise-note-input" rows="3" placeholder="フォームのコツ・注意点・気づいたことなど">'+esc(exerciseNotes[e.id]||'')+'</textarea></label>'+ 
@@ -867,8 +911,9 @@
         if(inp.dataset.field==='sets')targets[id].sets=Math.max(1,Number(inp.value||1));
         else targets[id][inp.dataset.field]=inp.value;
       });
+      updateSideTarget(exerciseById(id));
       saveTargets();
-      saveExerciseRecord(box);
+      if(saveExerciseRecord(box)===false)return;
       rerender?.();
     });
     root.querySelectorAll('.exercise-note-input').forEach(area=>area.addEventListener('input',()=>{
@@ -881,10 +926,11 @@
       const box=inp.closest('.simple-exercise'),id=box.dataset.exerciseId;
       if(inp.dataset.field==='sets')targets[id].sets=Math.max(1,Number(inp.value||1));
       else targets[id][inp.dataset.field]=inp.value;
-      saveTargets();
       const t=targets[id],def=exerciseById(id);
+      if(def.sideWeight&&inp.dataset.field.startsWith('weight'))updateSideTarget(def);
+      saveTargets();
       const vals=box.querySelectorAll('.exercise-values > span:not(.exercise-weight-progress)');
-      if(vals[0])vals[0].textContent=def.weight?(t.weight===''?'未設定':t.weight+' kg'):(def.loadLabel||'自重');
+      if(vals[0])vals[0].textContent=weightText(def,t);
       if(vals[1])vals[1].textContent=t.reps;
       if(vals[2])vals[2].textContent=t.sets+' set';
     });
@@ -904,7 +950,7 @@
     if(count)count.textContent=(q||part!=='all')?filtered.length+' / '+exercises.length+'種目':'全'+exercises.length+'種目';
     root.innerHTML=filtered.map(e=>{
       const t=targets[e.id],open=ui.openExercise===e.id;
-      const weight=e.weight?(t.weight===''?'未設定':esc(t.weight)+' kg'):(e.loadLabel||'自重');
+      const weight=esc(weightText(e,t));
       return '<article class="simple-exercise '+(open?'open':'')+'" data-exercise-id="'+e.id+'">'+
         '<button type="button" class="simple-exercise-summary">'+
           '<div class="exercise-title-line">'+badge(e)+'<div><strong>'+googleImageName(e)+'</strong><small>'+esc(e.desc)+'</small></div></div>'+
@@ -1124,7 +1170,7 @@
       '<div class="fixed-training-intro">全体アップ：トレッドミル5分＋動的ストレッチ（計10分）</div>'+
       '<div class="buffet-exercise-grid">'+day.items.map((item,i)=>{
         const e=exerciseById(item[0]),t=targets[e.id],open=ui.openTodayExercise===e.id;
-        const weight=e.weight?(t.weight===''?'未設定':esc(t.weight)+' kg'):(e.loadLabel||'自重');
+        const weight=esc(weightText(e,t));
         return '<article class="simple-exercise buffet-exercise-card '+(open?'open':'')+'" data-exercise-id="'+e.id+'">'+
           '<button type="button" class="simple-exercise-summary buffet-exercise-summary">'+
             '<div class="exercise-title-line"><span class="fixed-order">'+(i+1)+'</span>'+badge(e)+
@@ -1231,11 +1277,15 @@
     const existing=exerciseHistory.find(r=>['set-detail','big3-detail'].includes(r.recordKind)&&r.exerciseId===id&&r.fixedDayKey===day.key&&localDateValue(new Date(r.iso))===dateValue);
     const past=existing?.setsDetail||[];
     const lastSlot=past.reduce((max,r)=>Math.max(max,Number(r.slot)||0),0);
-    const rowsCount=Math.max(workingCount,lastSlot);
-    const rowHtml=(i,entry)=>'<div class="big3-detail-row" data-slot="'+i+'" data-type="'+(hasWarmup&&i===0?'warmup':'working')+'">'+
+    const rowsCount=Math.max(workingCount,def.sideWeight?lastSlot+1:lastSlot);
+    const sideFields=entry=>weightSides.map(([key,label])=>
+      '<label><span>'+label+' (kg)</span><input data-side="'+key+'" type="number" inputmode="decimal" min="0.01" step="any" value="'+esc((entry||targets[id])[key])+'"></label>'
+    ).join('');
+    const rowHtml=(i,entry)=>'<div class="big3-detail-row'+(def.sideWeight?' side-row':'')+'" data-slot="'+i+'" data-type="'+(hasWarmup&&i===0?'warmup':'working')+'">'+
       '<strong>'+(hasWarmup&&i===0?'アップ':'本番 '+(hasWarmup?i:i+1))+'</strong>'+
-      (def.weight?'<label><span>'+esc(def.weightLabel||'重量')+' (kg)</span><input data-detail-weight inputmode="decimal" type="number" min="'+(def.goalDirection==='down'?'0':'0.01')+'" step="any" placeholder="kg" value="'+esc(entry?.weight??(hasWarmup&&i===0?'':targets[id]?.weight??''))+'"></label>':'<div class="big3-detail-bodyweight">自重 / 重量なし</div>')+
+      (def.sideWeight?sideFields(entry):def.weight?'<label><span>'+esc(def.weightLabel||'重量')+' (kg)</span><input data-detail-weight inputmode="decimal" type="number" min="'+(def.goalDirection==='down'?'0':'0.01')+'" step="any" placeholder="kg" value="'+esc(entry?.weight??(hasWarmup&&i===0?'':targets[id]?.weight??''))+'"></label>':'<div class="big3-detail-bodyweight">自重 / 重量なし</div>')+
       '<label><span>'+(isTime?'時間 ('+esc(unit)+')':'回数')+'</span><input data-detail-reps inputmode="'+(isTime?'decimal':'numeric')+'" type="number" min="'+(isTime?'0.01':'1')+'" step="'+(isTime?'any':'1')+'" placeholder="'+esc(String(targetReps))+'" value="'+esc(entry?.reps??'')+'"></label>'+
+      (def.sideWeight&&entry&&entry.weightRight==null?'<small class="side-hint">旧記録 '+esc(entry.weight)+' kg（左右とも空欄なら維持）</small>':'')+
     '</div>';
     const dialog=ensureBig3DetailDialog();
     dialog.innerHTML='<form method="dialog" id="big3DetailForm">'+
@@ -1268,12 +1318,22 @@
         const rawReps=row.querySelector('[data-detail-reps]').value;
         // 未実施の行には重量だけが仮入力されていても保存しない。
         if(!rawReps.trim())continue;
-        const weight=def.weight?Number(rawWeight):null,reps=Number(rawReps);
-        if((def.weight&&!validWeight(def,rawWeight))||
+        const slot=Number(row.dataset.slot),reps=Number(rawReps);
+        let load={weight:def.weight?Number(rawWeight):null};
+        if(def.sideWeight){
+          const values=Object.fromEntries([...row.querySelectorAll('[data-side]')].map(el=>[el.dataset.side,el.value]));
+          const old=past.find(x=>Number(x.slot)===slot&&x.weightRight==null);
+          if(old&&!values.weightRight&&!values.weightLeft)load.weight=old.weight;
+          else{
+            load=sideLoad(def,values);
+            if(!load){error.textContent='本番 '+(slot+1)+' の右と左の重量を入力してください。';return;}
+          }
+        }
+        if((def.weight&&!validWeight(def,def.sideWeight?load.weight:rawWeight))||
           !Number.isFinite(reps)||reps<=0||(!isTime&&!Number.isInteger(reps))){
           error.textContent=def.weight?'入力するセットには正しい重量と回数が必要です。':'正しい回数・時間を入力してください。';return;
         }
-        details.push({slot:Number(row.dataset.slot),type:row.dataset.type,weight,reps});
+        details.push({slot,type:row.dataset.type,...load,reps});
       }
       const working=details.filter(x=>x.type==='working');
       if(!working.length){error.textContent='本番セットを少なくとも1つ入力してください。';return;}
@@ -1289,6 +1349,7 @@
         id:existing?.id||String(Date.now())+'-'+Math.random().toString(36).slice(2,7),
         iso,exerciseId:id,exerciseName:def.name,
         recordKind:'set-detail',fixedDayKey:day.key,setsDetail:details,
+        ...(def.sideWeight?{weightRight:top.weightRight,weightLeft:top.weightLeft}:{}),
         weight:top.weight,reps:String(top.reps),metric:top.reps,sets:working.length,
         qualificationWeight
       };
@@ -1297,6 +1358,7 @@
       exerciseHistory.sort((a,b)=>new Date(a.iso)-new Date(b.iso));
       saveExerciseHistory();
       if(def.weight)targets[id].weight=top.weight;
+      if(def.sideWeight)for(const [key] of weightSides)targets[id][key]=top[key]??'';
       targets[id].reps=String(top.reps);targets[id].sets=working.length;saveTargets();
       ui.progressExercise=id;saveUi();
       dialog.close();
@@ -1320,15 +1382,15 @@
     const t=targets[id];
     if(!def||!t)return;
 
-    const weight=def.weight?Number(t.weight):null;
-    if(def.weight&&!validWeight(def,t.weight)){
-      setSaveStatus(box,'重量を入力してください',true);
-      return;
+    const load=def.sideWeight?sideLoad(def,t):{weight:def.weight?Number(t.weight):null};
+    if(!load||(def.weight&&!validWeight(def,t.weight))){
+      setSaveStatus(box,def.sideWeight?'右と左の重量を入力してください':'重量を入力してください',true);
+      return false;
     }
     const metric=parseMetric(t.reps);
     if(!Number.isFinite(metric)||metric<=0){
       setSaveStatus(box,def.metricLabel==='時間'?'時間を入力してください':(def.id==='dead_hang'?'秒数を入力してください':'レップ数を入力してください'),true);
-      return;
+      return false;
     }
 
     const oldLevel=hasLevelProgress(def)?currentExerciseLevel(def):0;
@@ -1339,7 +1401,7 @@
       iso:now.toISOString(),
       exerciseId:def.id,
       exerciseName:def.name,
-      weight:def.weight?weight:null,
+      ...load,
       reps:String(t.reps),
       metric,
       sets:Number(t.sets||def.defaultSets||3)
@@ -1426,8 +1488,8 @@
     const unit=def.weight?'kg':def.unit;
     summary.innerHTML='<article><span>最新</span><strong>'+latestValue+unit+'</strong></article><article><span>'+(def.goalDirection==='down'?'最小補助':'最高')+'</span><strong>'+best+unit+'</strong></article><article><span>初回比</span><strong>'+((latestValue-first)>0?'+':'')+(latestValue-first)+unit+'</strong></article>';
 
-    chart.innerHTML=buildCurveSvg(data,def);
-    rows.innerHTML='<div class="progress-log-head"><span>日付</span><span>負荷</span><span>レップ/時間</span><span>セット</span></div>'+[...data].reverse().map(r=>'<div class="progress-log-row"><span>'+formatDate(r.iso)+'</span><span>'+(def.weight?r.weight+' kg':'自重')+'</span><span>'+esc(r.reps)+'</span><span>'+r.sets+'</span></div>').join('');
+    chart.innerHTML=(def.sideWeight?'<p class="muted">集計・グラフは'+sideBasis(def)+'を表示します。旧記録は入力時の重量です。</p>':'')+buildCurveSvg(data,def);
+    rows.innerHTML='<div class="progress-log-head"><span>日付</span><span>負荷</span><span>レップ/時間</span><span>セット</span></div>'+[...data].reverse().map(r=>'<div class="progress-log-row"><span>'+formatDate(r.iso)+'</span><span>'+esc(weightText(def,r))+'</span><span>'+esc(r.reps)+'</span><span>'+r.sets+'</span></div>').join('');
   }
 
   function buildCurveSvg(data,def){
@@ -1466,14 +1528,16 @@
     if(!exerciseHistory.length){root.innerHTML='<div class="empty">まだ種目記録はありません。</div>';return;}
     root.innerHTML=[...exerciseHistory].sort((a,b)=>new Date(b.iso)-new Date(a.iso)).slice(0,60).map(r=>{
       const def=exercises.find(e=>e.id===r.exerciseId)||{name:r.exerciseName||r.exerciseId,weight:r.weight!=null};
-      const info=(r.weight!=null?r.weight+' kg':(def.loadLabel||'自重'))+' · '+esc(r.reps)+(def.unit&&!String(r.reps).includes(def.unit)?' '+def.unit:'')+' · '+r.sets+' set';
-      const detail=Array.isArray(r.setsDetail)?'<details class="big3-history-detail"><summary>セット明細</summary><ol>'+r.setsDetail.map(x=>'<li>'+(x.type==='warmup'?'アップ':'本番 '+x.slot)+'：'+(def.weight?esc(x.weight)+' kg × ':'')+esc(x.reps)+(def.unit||'回')+'</li>').join('')+'</ol></details>':'';
+      const info=esc(weightText(def,r))+' · '+esc(r.reps)+(def.unit&&!String(r.reps).includes(def.unit)?' '+def.unit:'')+' · '+r.sets+' set';
+      const detail=Array.isArray(r.setsDetail)?'<details class="big3-history-detail"><summary>セット明細</summary><ol>'+r.setsDetail.map(x=>'<li>'+(x.type==='warmup'?'アップ':'本番 '+(Number(x.slot)+(def.sideWeight?1:0)))+'：'+(def.weight?esc(weightText(def,x))+' × ':'')+esc(x.reps)+(def.unit||'回')+'</li>').join('')+'</ol></details>':'';
       return '<div class="exercise-history-row"><span>'+formatDateTime(r.iso)+'</span><strong>'+esc(def.name)+'</strong><div class="exercise-history-description">'+info+detail+'</div></div>';
     }).join('');
   }
 
   function field(label,key,value,type,suffix){
-    return '<label class="simple-field"><span>'+label+'</span><div><input data-field="'+key+'" type="'+type+'" '+(type==='number'?'min="0" step="'+(key==='sets'?'1':'0.5')+'"':'')+' value="'+esc(value)+'">'+(suffix?'<em>'+suffix+'</em>':'')+'</div></label>';
+    const limits=weightSides.some(([side])=>side===key)?'inputmode="decimal" min="0.01" step="any"':
+      type==='number'?'min="0" step="'+(key==='sets'?'1':'0.5')+'"':'';
+    return '<label class="simple-field"><span>'+label+'</span><div><input data-field="'+key+'" type="'+type+'" '+limits+' value="'+esc(value)+'">'+(suffix?'<em>'+suffix+'</em>':'')+'</div></label>';
   }
 
   function wrapWorkout(){
@@ -1537,6 +1601,16 @@
     .weight-goal-intro{margin-top:-4px}.weight-goals-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.weight-goal-item{border:1px solid var(--line);background:var(--surface2);border-radius:14px;padding:12px}.weight-goal-item.done{border-color:var(--accent)}.weight-goal-head{display:flex;gap:8px;align-items:center}.weight-level-badge{margin-left:auto;border:1px solid var(--accent);color:var(--accent);border-radius:999px;padding:5px 8px;font-weight:900;font-size:.75rem}.weight-level-next{display:flex;justify-content:space-between;align-items:center;margin-top:10px;padding:8px 10px;background:var(--surface);border-radius:10px}.weight-level-next span{color:var(--muted);font-size:.72rem}.weight-level-next strong{font-size:.95rem}.weight-level-scale{display:flex;justify-content:space-between;gap:8px;margin-top:6px;color:var(--muted);font-size:.65rem}.weight-goal-head strong,.weight-goal-head small{display:block}.weight-goal-head small{color:var(--muted);margin-top:2px;font-size:.72rem}.weight-goal-input{display:grid;gap:5px;margin-top:10px;color:var(--muted);font-size:.72rem}.weight-goal-input>div{display:flex;align-items:center;gap:6px}.weight-goal-input input{width:100%;font-weight:800}.weight-goal-input em{font-style:normal}.weight-goal-progress{height:7px;background:var(--surface3);border-radius:999px;overflow:hidden;margin-top:10px}.weight-goal-progress span{display:block;height:100%;background:var(--accent);border-radius:inherit}.weight-goal-status{margin:7px 0 0;color:var(--muted);font-size:.72rem}.weight-goal-item.done .weight-goal-status{color:var(--accent);font-weight:800}.catalog-program-card{padding:12px!important}.catalog-program-card>.section-head{padding:2px 4px 0}.catalog-program-grid{display:grid;gap:12px;width:100%;max-width:none}.catalog-program-grid>.catalog-day{width:100%;max-width:none;box-sizing:border-box;justify-self:stretch}.catalog-day{padding:0!important;overflow:hidden}.catalog-day-toggle{width:100%;box-sizing:border-box;border:0;background:transparent;color:var(--text);padding:14px;display:flex;align-items:center;justify-content:space-between;gap:12px;text-align:left;cursor:pointer}.catalog-day-toggle:hover{background:var(--surface3)}.catalog-day-head{min-width:0}.day-fold-indicator{flex:0 0 auto;color:var(--accent);font-weight:900}.catalog-day.open{border-color:var(--accent)}.catalog-day-exercises{padding:0 8px 8px!important;box-sizing:border-box}.catalog-program-exercise-card{width:100%;max-width:none;box-sizing:border-box}.catalog-day{border:1px solid var(--line);background:var(--surface2);border-radius:15px;padding:14px;width:100%;max-width:none;box-sizing:border-box}.catalog-day-head h3{margin:3px 0}.catalog-day-head p{margin:0;color:var(--muted);font-size:.82rem}.catalog-day-exercises{display:grid;grid-template-columns:1fr;gap:7px;margin-top:12px;width:100%}.catalog-program-exercise-card{background:var(--surface)}.catalog-program-exercise-summary{padding:11px}.catalog-program-exercise-card .simple-editor{background:var(--surface);padding-top:10px;border-top:1px solid var(--line)}.exercise-weight-progress{display:grid;gap:5px;min-width:190px;align-items:center}.exercise-weight-progress span{border:0!important;padding:0!important}.exercise-mode-chip{justify-self:start;color:var(--muted)!important;font-size:.66rem!important;font-weight:800!important}.exercise-weight-line{color:#59a8ff!important;font-size:.78rem!important;font-weight:900!important}.level-progress-bar{display:block!important;height:8px!important;background:var(--surface3)!important;border-radius:999px!important;overflow:hidden!important}.level-progress-bar i{display:block;height:100%;background:#59a8ff;border-radius:inherit}.level-progress-scale{display:flex!important;justify-content:space-between!important;gap:10px!important;color:var(--muted)!important;font-size:.62rem!important;line-height:1!important}.level-progress-scale b{font-weight:700}.weight-goal-progress-info{display:grid;margin-top:10px}.weight-goal-progress-info .exercise-weight-line{font-size:.84rem!important}.weight-goal-progress-info .level-progress-bar{height:9px!important}.popup-weight-progress{display:grid;min-width:205px}.popup-weight-progress .exercise-weight-line{font-size:.76rem!important}.popup-weight-progress .level-progress-bar{height:7px!important}.advance-exercise-mode{width:100%;margin-top:10px}.popup-weight-level{display:block;margin-top:7px!important;white-space:normal!important;max-width:250px}.weight-goal-input,.weight-level-next,.weight-level-scale,.weight-goal-status,.weight-goal-intro{display:none!important}.today-workout-head{align-items:flex-start}.today-completion-controls{display:grid;grid-template-columns:150px 150px;gap:8px;align-items:end}.today-completion-controls label,.today-completion-controls button{width:150px}.today-completion-controls label{display:block}.today-completion-controls input,.today-completion-controls button{width:100%;height:42px;box-sizing:border-box}.today-completion-controls small{grid-column:1/-1;min-height:1em;color:var(--accent);text-align:right}.today-inline-workout-card{margin-top:0}.today-inline-exercise-list{display:grid;gap:7px}.today-program-exercise-card{width:100%;max-width:none;background:var(--surface)}.today-program-exercise-card.skipped{opacity:.78;border-style:dashed}.today-program-exercise-card.skipped>.today-program-exercise-summary{cursor:default}.today-exercise-actions{display:flex;justify-content:flex-end;padding:0 11px 9px}.today-exercise-actions button{padding:7px 11px;font-size:.76rem}.today-skip-panel{display:grid;gap:5px;margin:0 11px 10px;padding:10px;border:1px solid var(--line);background:var(--surface3);border-radius:10px}.today-skip-panel label{display:grid;gap:5px;color:var(--muted);font-size:.72rem}.today-skip-panel select{width:100%}.today-skip-panel small{color:var(--muted);font-size:.7rem}.today-replacement-wrap{margin:0 11px 11px}.today-replacement-label{margin:0 0 5px;color:var(--accent);font-size:.72rem;font-weight:900}.today-replacement-card{background:var(--surface)!important}.today-replacement-summary{cursor:default!important}.today-program-exercise-card .simple-editor{background:var(--surface);padding-top:10px;border-top:1px solid var(--line)}.today-menu-chooser{width:100%}.today-menu-chooser select{width:100%}.flex-plan-settings{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(120px,.6fr) minmax(120px,.6fr) auto;gap:12px;align-items:end;background:var(--surface2);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}.flex-plan-settings>div p{margin:4px 0 0;font-size:.8rem}.flex-plan-settings label{display:grid;gap:5px;color:var(--muted);font-size:.76rem}.flex-plan-settings input{width:100%;box-sizing:border-box}.flex-plan-settings-status{grid-column:1/-1;margin:0;color:var(--accent);font-size:.76rem;min-height:1.1em}.progress-note{margin:4px 0 0;font-size:.78rem}.settings-share-box{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;background:var(--surface2);border:1px solid var(--line);border-radius:14px;padding:14px}.settings-share-box strong{font-size:1.02rem}.settings-share-box p{margin:4px 0 0;font-size:.8rem}.app-settings-card .settings-share-box{margin-top:16px}.settings-share-status{grid-column:1/-1;color:var(--accent)!important;min-height:1.2em}.settings-share-box .primary{white-space:nowrap}.legacy-progress-hidden{display:none!important}.exercise-progress-curve{min-height:260px;overflow-x:auto}.exercise-progress-curve svg{display:block;width:100%;min-width:620px;height:auto}.exercise-chart-grid{stroke:var(--line);stroke-width:1}.exercise-chart-line{fill:none;stroke:var(--accent);stroke-width:4;stroke-linecap:round;stroke-linejoin:round}.exercise-chart-dot{fill:var(--surface);stroke:var(--accent);stroke-width:4}.exercise-chart-text,.exercise-chart-unit{fill:var(--muted);font:12px Inter,"Noto Sans JP",system-ui,sans-serif}.exercise-progress-rows{margin-top:12px;border-top:1px solid var(--line)}.progress-log-head,.progress-log-row{display:grid;grid-template-columns:1.2fr .8fr 1fr .7fr;gap:10px;padding:9px 4px;border-bottom:1px solid var(--line);font-size:.82rem}.progress-log-head{color:var(--muted);font-size:.72rem;font-weight:800}.exercise-history-row{display:grid;grid-template-columns:120px minmax(0,1fr) auto;gap:12px;padding:11px 0;border-bottom:1px solid var(--line);align-items:center}.exercise-history-row>span{color:var(--muted);font-size:.8rem}.hero-actions{max-width:260px}.hero-actions #startTodayBtn{width:100%}
     .buffet-selection-summary{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:10px 12px;margin-bottom:8px;border:1px solid var(--line);border-radius:12px;background:var(--surface2)}.buffet-selection-summary span{color:var(--muted);font-size:.78rem}.buffet-exercise-grid{display:grid;gap:8px}.buffet-card-top{display:grid;grid-template-columns:minmax(0,1fr) 92px;align-items:center}.buffet-select-btn{margin-right:10px;min-height:40px}.buffet-exercise-card.selected{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent) inset}.buffet-exercise-card.quota-done:not(.selected){opacity:.62}.buffet-quota-row{display:flex;justify-content:space-between;gap:8px;padding:0 12px 10px;color:var(--muted);font-size:.72rem}.buffet-exercise-card.selected .buffet-quota-row{color:var(--accent)}.buffet-program-note{padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--surface2)}.buffet-program-note p{margin:5px 0 0;color:var(--muted);font-size:.82rem}.buffet-quota-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}.buffet-quota-card{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:7px 10px;align-items:center;padding:11px;border:1px solid var(--line);border-radius:12px;background:var(--surface2)}.buffet-quota-card>div{display:flex;align-items:center;gap:7px;min-width:0}.buffet-quota-card>span{color:var(--muted);font-size:.72rem}.buffet-quota-card>b{font-size:.78rem}.buffet-quota-card.done{border-color:var(--accent)}.exercise-mode-control{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 13px 13px;padding:11px 12px;border:1px solid var(--line);border-radius:11px;background:var(--surface3)}.exercise-mode-control>div{display:grid;gap:3px}.exercise-mode-control>div span{color:var(--muted);font-size:.72rem}.exercise-mode-control .exercise-mode-pass-btn{flex:0 0 auto}.exercise-mode-wait{color:var(--muted);font-size:.76rem;font-weight:800}.mode-pass-done{display:block;color:var(--accent);font-size:.76rem;font-weight:900}
     @media(max-width:700px){.buffet-card-top{grid-template-columns:1fr}.buffet-select-btn{margin:0 10px 10px}.buffet-selection-summary{align-items:flex-start;flex-direction:column}.buffet-quota-grid{grid-template-columns:1fr}.exercise-mode-control{align-items:stretch;flex-direction:column}.exercise-mode-control .exercise-mode-pass-btn{width:100%}.today-workout-head{flex-direction:column}.today-completion-controls{width:100%;grid-template-columns:repeat(2,minmax(0,1fr))}.today-completion-controls label,.today-completion-controls button{width:100%}.today-completion-controls input{width:100%;min-width:0}.catalog-program-card{padding:8px!important}.catalog-program-card>.section-head{padding:4px}.weight-goals-grid{grid-template-columns:1fr}.catalog-day-exercises{grid-template-columns:1fr}.simple-tabs{padding-inline:12px;grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:108px;overscroll-behavior-x:contain}.simple-exercise-summary{grid-template-columns:1fr}.exercise-values{justify-content:flex-start}.simple-editor{grid-template-columns:1fr 1fr}.simple-editor>*:last-child{grid-column:1/-1}.progress-log-head,.progress-log-row{grid-template-columns:1fr .7fr 1fr .6fr;font-size:.74rem}.exercise-history-row{grid-template-columns:1fr}.exercise-history-row>span:last-child{margin-top:-6px}.weight-goal-compact{grid-template-columns:1fr 1fr}.flex-plan-settings{grid-template-columns:1fr 1fr}.flex-plan-settings>div{grid-column:1/-1}.flex-plan-settings .primary{grid-column:1/-1}.settings-share-box{grid-template-columns:1fr}.settings-share-box .primary{width:100%}}
+    .simple-editor.side-editor{grid-template-columns:repeat(4,minmax(0,1fr))}
+    .side-editor .simple-field,.side-editor input,.side-row label{min-width:0}
+    .side-hint{grid-column:1/-1;color:var(--muted);font-size:.76rem}
+    .big3-detail-row.side-row{grid-template-columns:58px repeat(3,minmax(0,1fr))}
+    @media(max-width:700px){
+      .simple-editor.side-editor{grid-template-columns:repeat(2,minmax(0,1fr))}
+      .side-editor .simple-editor-actions{flex-wrap:wrap}
+      .big3-detail-row.side-row{grid-template-columns:repeat(3,minmax(0,1fr))}
+      .big3-detail-row.side-row>strong{grid-column:1/-1}
+    }
   `;
   document.head.appendChild(style);
 
