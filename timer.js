@@ -10,11 +10,12 @@
         quickSingle:Math.max(1,Math.min(3600,Number(raw.quickSingle)||35)),
         quickDouble:Math.max(1,Math.min(3600,Number(raw.quickDouble)||65)),
         intervalChimes:raw.intervalChimes!==false,
+        vibrateOnly:raw.vibrateOnly===true,
         sinkId:String(raw.sinkId||''),
         sinkLabel:String(raw.sinkLabel||'')
       };
     }catch{
-      return {duration:90,quickSingle:35,quickDouble:65,intervalChimes:true,sinkId:'',sinkLabel:''};
+      return {duration:90,quickSingle:35,quickDouble:65,intervalChimes:true,vibrateOnly:false,sinkId:'',sinkLabel:''};
     }
   };
 
@@ -24,32 +25,20 @@
   let duration=prefs.duration;
   let remaining=duration;
   let running=false;
-  let runToken=0;
   let endAt=0;
   let tickId=null;
   let wakeLock=null;
   let quickTapTimer=null;
-  let trackUrl='';
-  let trackDuration=0;
-  let trackChimes=null;
-  let mediaPlaying=false;
-  let fallbackPreviousRemaining=remaining;
-
-  const timerAudio=new Audio();
-  timerAudio.preload='auto';
-  timerAudio.playsInline=true;
-
-  let testUrl='';
-  const testAudio=new Audio();
-  testAudio.preload='auto';
-  testAudio.playsInline=true;
+  const AudioEngine=window.AudioContext||window.webkitAudioContext;
+  let context=null;
+  let audioDeadline=null;
+  const timerTones=new Set();
+  const testTones=new Set();
 
   const supportsExplicitAudioOutput=()=>(
     window.isSecureContext &&
-    navigator.mediaDevices &&
-    typeof navigator.mediaDevices.selectAudioOutput==='function' &&
-    typeof HTMLMediaElement!=='undefined' &&
-    typeof HTMLMediaElement.prototype.setSinkId==='function'
+    typeof navigator.mediaDevices?.selectAudioOutput==='function' &&
+    typeof AudioEngine?.prototype.setSinkId==='function'
   );
 
   const formatTime=seconds=>{
@@ -57,138 +46,96 @@
     return String(Math.floor(seconds/60)).padStart(2,'0')+':'+String(seconds%60).padStart(2,'0');
   };
 
-  const writeWavHeader=(view,dataSize,sampleRate)=>{
-    const writeText=(offset,text)=>{
-      for(let i=0;i<text.length;i++)view.setUint8(offset+i,text.charCodeAt(i));
-    };
-    writeText(0,'RIFF');
-    view.setUint32(4,36+dataSize,true);
-    writeText(8,'WAVE');
-    writeText(12,'fmt ');
-    view.setUint32(16,16,true);
-    view.setUint16(20,1,true);
-    view.setUint16(22,1,true);
-    view.setUint32(24,sampleRate,true);
-    view.setUint32(28,sampleRate,true);
-    view.setUint16(32,1,true);
-    view.setUint16(34,8,true);
-    writeText(36,'data');
-    view.setUint32(40,dataSize,true);
-  };
-
-  const addTone=(samples,sampleRate,start,length,freq,amplitude=.28)=>{
-    const from=Math.max(0,Math.floor(start*sampleRate));
-    const to=Math.min(samples.length,Math.floor((start+length)*sampleRate));
-    for(let i=from;i<to;i++){
-      const local=(i/sampleRate)-start;
-      const attack=Math.min(1,local/.012);
-      const release=Math.min(1,Math.max(0,(length-local)/.05));
-      const envelope=Math.max(0,Math.min(attack,release));
-      const wave=Math.sin(2*Math.PI*freq*local);
-      const value=samples[i]+Math.round(amplitude*127*envelope*wave);
-      samples[i]=Math.max(0,Math.min(255,value));
+  const applyOutput=async()=>{
+    if(!context||!supportsExplicitAudioOutput()||context.sinkId===prefs.sinkId)return;
+    try{
+      await context.setSinkId(prefs.sinkId);
+    }catch{
+      prefs.sinkId='';
+      prefs.sinkLabel='';
+      savePrefs();
+      try{await context.setSinkId('');}catch{}
+      render();
     }
   };
 
-  const makeTimerTrackUrl=seconds=>{
-    seconds=Math.max(1,Math.min(3600,Number(seconds)||1));
-    const sampleRate=4000;
-    const finalTail=1.42;
-    const totalSeconds=seconds+finalTail;
-    const dataSize=Math.ceil(totalSeconds*sampleRate);
-    const buffer=new ArrayBuffer(44+dataSize);
-    const view=new DataView(buffer);
-    writeWavHeader(view,dataSize,sampleRate);
+  // Use short Web Audio cues. Playing a countdown as a media file can pause music.
+  const enableAudio=()=>{
+    if(prefs.vibrateOnly||!AudioEngine)return null;
+    try{
+      if(!context||context.state==='closed'){
+        try{if(navigator.audioSession)navigator.audioSession.type='ambient';}catch{}
+        context=new AudioEngine();
+        context.onstatechange=()=>{
+          if(running&&context.state==='running')sync();
+        };
+        void applyOutput();
+      }
+      if(context.state!=='running')context.resume().catch(()=>{});
+      return context;
+    }catch{return null;}
+  };
 
-    const samples=new Uint8Array(buffer,44,dataSize);
-    samples.fill(128);
+  const stopTones=tones=>{
+    for(const oscillator of tones){
+      try{oscillator.stop();}catch{}
+      oscillator.disconnect();
+    }
+    tones.clear();
+  };
 
-    // Any duration: sound whenever remaining time crosses a positive multiple of 10.
-    // Exact starting time is excluded, so 60 seconds starts silently and first chime is at 50.
+  const cancelTimerAudio=()=>{
+    audioDeadline=null;
+    stopTones(timerTones);
+  };
+
+  const tone=(tones,when,length,frequency,volume)=>{
+    const oscillator=context.createOscillator();
+    const envelope=context.createGain();
+    oscillator.frequency.value=frequency;
+    envelope.gain.setValueAtTime(0,when);
+    envelope.gain.linearRampToValueAtTime(volume,when+.012);
+    envelope.gain.setValueAtTime(volume,when+length-.05);
+    envelope.gain.linearRampToValueAtTime(0,when+length);
+    oscillator.connect(envelope);
+    envelope.connect(context.destination);
+    tones.add(oscillator);
+    oscillator.onended=()=>{
+      tones.delete(oscillator);
+      oscillator.disconnect();
+      envelope.disconnect();
+    };
+    oscillator.start(when);
+    oscillator.stop(when+length);
+  };
+
+  const completionTones=(tones,when)=>{
+    tone(tones,when,.28,660,.34);
+    tone(tones,when+.40,.28,880,.34);
+    tone(tones,when+.80,.42,1100,.36);
+  };
+
+  // Schedule against the audio clock so throttled JS ticks need not trigger each cue.
+  const scheduleAudio=()=>{
+    cancelTimerAudio();
+    const ctx=enableAudio();
+    if(!ctx)return;
+    const seconds=Math.max(0,(endAt-Date.now())/1000);
+    audioDeadline=ctx.currentTime+seconds;
     if(prefs.intervalChimes){
       for(let marker=Math.floor((seconds-.001)/10)*10;marker>=10;marker-=10){
-        const elapsed=seconds-marker;
-        addTone(samples,sampleRate,elapsed,.24,880,.30);
+        tone(timerTones,audioDeadline-marker,.24,880,.30);
       }
     }
-
-    // Different completion sound begins exactly at 0 remaining.
-    addTone(samples,sampleRate,seconds,.28,660,.34);
-    addTone(samples,sampleRate,seconds+.40,.28,880,.34);
-    addTone(samples,sampleRate,seconds+.80,.42,1100,.36);
-
-    return URL.createObjectURL(new Blob([buffer],{type:'audio/wav'}));
-  };
-
-  const makeFinalTestUrl=()=>{
-    if(testUrl)return testUrl;
-    const sampleRate=4000;
-    const totalSeconds=1.42;
-    const dataSize=Math.ceil(totalSeconds*sampleRate);
-    const buffer=new ArrayBuffer(44+dataSize);
-    const view=new DataView(buffer);
-    writeWavHeader(view,dataSize,sampleRate);
-    const samples=new Uint8Array(buffer,44,dataSize);
-    samples.fill(128);
-    addTone(samples,sampleRate,0,.28,660,.34);
-    addTone(samples,sampleRate,.40,.28,880,.34);
-    addTone(samples,sampleRate,.80,.42,1100,.36);
-    testUrl=URL.createObjectURL(new Blob([buffer],{type:'audio/wav'}));
-    return testUrl;
-  };
-
-  const applyOutput=async el=>{
-    if(!supportsExplicitAudioOutput())return;
-    if(prefs.sinkId){
-      try{
-        await el.setSinkId(prefs.sinkId);
-        return;
-      }catch{
-        prefs.sinkId='';
-        prefs.sinkLabel='';
-        savePrefs();
-      }
-    }
-    try{
-      if(el.sinkId&&el.sinkId!=='default')await el.setSinkId('default');
-    }catch{}
-  };
-
-  const prepareTrack=async(seconds)=>{
-    seconds=Math.max(1,Math.min(3600,Number(seconds)||1));
-    if(trackDuration!==seconds||trackChimes!==prefs.intervalChimes||!timerAudio.src){
-      timerAudio.pause();
-      if(trackUrl)URL.revokeObjectURL(trackUrl);
-      trackUrl=makeTimerTrackUrl(seconds);
-      trackDuration=seconds;
-      trackChimes=prefs.intervalChimes;
-      timerAudio.src=trackUrl;
-      timerAudio.load();
-    }
-    await applyOutput(timerAudio);
-  };
-
-  const setMediaSessionState=state=>{
-    if(!('mediaSession'in navigator))return;
-    try{
-      navigator.mediaSession.playbackState=state;
-      if(state==='playing'&&typeof MediaMetadata!=='undefined'){
-        navigator.mediaSession.metadata=new MediaMetadata({
-          title:'Training Timer',
-          artist:'Training'
-        });
-      }
-    }catch{}
+    completionTones(timerTones,audioDeadline);
   };
 
   const statusText=()=>{
-    if(prefs.sinkId&&supportsExplicitAudioOutput()){
-      return 'タイマー音: '+(prefs.sinkLabel||'選択済みの音声出力')+'。画面ロック中もメディア再生として継続します。';
+    if(prefs.vibrateOnly||!AudioEngine){
+      return typeof navigator.vibrate==='function'?'終了時に振動します。':'この端末では振動を利用できません。';
     }
-    if(supportsExplicitAudioOutput()){
-      return 'タイマー音は端末の現在のメディア出力先に従います。画面ロック中もメディア再生として継続します。';
-    }
-    return 'タイマー音はAndroidの現在のメディア出力先に従います。画面ロック中も鳴りやすいよう、タイマー全体をメディアとして再生します。';
+    if(prefs.sinkId&&supportsExplicitAudioOutput())return '出力先は'+(prefs.sinkLabel||'選択したデバイス')+'です。';
+    return '音楽と一緒に短い通知音を鳴らします。';
   };
 
   const style=document.createElement('style');
@@ -255,8 +202,9 @@
       <div>
         <strong>タイマー音</strong>
         <label class="timer-chimes"><input id="restTimerChimes" type="checkbox">10秒ごとの経過音</label>
+        <label class="timer-chimes"><input id="restTimerVibrateOnly" type="checkbox">振動のみ</label>
         <p id="restTimerAudioStatus" class="muted"></p>
-        <p class="timer-audio-note">時間ボタンを押すとすぐに開始します。経過音をオフにしても終了音は鳴り、対応端末では振動します。端末やブラウザによっては、画面ロック中に音や振動が作動しない場合があります。</p>
+        <p class="timer-audio-note">画面をロックしたり、他のアプリに切り替えたりすると、音や振動が遅れる場合や作動しない場合があります。</p>
       </div>
       <div class="timer-audio-actions">
         <button type="button" id="restTimerOutputBtn" class="secondary">出力先を固定</button>
@@ -331,6 +279,8 @@
   const testBtn=card.querySelector('#restTimerTestBtn');
   const chimes=card.querySelector('#restTimerChimes');
   chimes.checked=prefs.intervalChimes;
+  const vibrateOnly=card.querySelector('#restTimerVibrateOnly');
+  vibrateOnly.checked=prefs.vibrateOnly;
   const audioStatus=card.querySelector('#restTimerAudioStatus');
 
   const render=()=>{
@@ -344,7 +294,9 @@
     });
 
     audioStatus.textContent=statusText();
-    outputBtn.hidden=!supportsExplicitAudioOutput();
+    chimes.disabled=prefs.vibrateOnly||!AudioEngine;
+    outputBtn.hidden=chimes.disabled||!supportsExplicitAudioOutput();
+    testBtn.textContent=chimes.disabled?'振動テスト':'終了音・振動テスト';
   };
 
   const releaseWakeLock=async()=>{
@@ -368,48 +320,6 @@
     }
   };
 
-  const fallbackChimes=(previous,current)=>{
-    if(mediaPlaying||!prefs.intervalChimes)return;
-    const first=Math.floor((duration-.001)/10)*10;
-    for(let marker=first;marker>=10;marker-=10){
-      if(previous>marker&&current<=marker){
-        playWarningFallback();
-        break;
-      }
-    }
-  };
-
-  let warningFallbackUrl='';
-  const playWarningFallback=async()=>{
-    try{
-      if(!warningFallbackUrl){
-        const sampleRate=4000;
-        const dataSize=Math.ceil(.26*sampleRate);
-        const buffer=new ArrayBuffer(44+dataSize);
-        const view=new DataView(buffer);
-        writeWavHeader(view,dataSize,sampleRate);
-        const samples=new Uint8Array(buffer,44,dataSize);
-        samples.fill(128);
-        addTone(samples,sampleRate,0,.24,880,.30);
-        warningFallbackUrl=URL.createObjectURL(new Blob([buffer],{type:'audio/wav'}));
-      }
-      const el=new Audio(warningFallbackUrl);
-      el.playsInline=true;
-      await applyOutput(el);
-      if(prefs.intervalChimes)await el.play();
-    }catch{}
-  };
-
-  const playFinalFallback=async()=>{
-    try{
-      testAudio.pause();
-      testAudio.src=makeFinalTestUrl();
-      testAudio.currentTime=0;
-      await applyOutput(testAudio);
-      await testAudio.play();
-    }catch{}
-  };
-
   // Vibration requires a supported browser/device and may be blocked in the background.
   const vibrateCompletion=()=>{
     if(typeof navigator.vibrate!=='function')return false;
@@ -419,7 +329,6 @@
 
   const finishTimer=()=>{
     if(!running)return;
-    ++runToken;
     remaining=0;
     running=false;
     endAt=0;
@@ -427,18 +336,19 @@
     releaseWakeLock();
     render();
     vibrateCompletion();
-    if(!mediaPlaying)playFinalFallback();
-    setMediaSessionState('none');
+    audioDeadline=null;
   };
 
   const sync=()=>{
     if(!running)return;
+    const seconds=(endAt-Date.now())/1000;
+    remaining=Math.max(0,Math.ceil(seconds));
 
-    const previous=fallbackPreviousRemaining;
-    remaining=Math.max(0,Math.ceil((endAt-Date.now())/1000));
-    fallbackPreviousRemaining=remaining;
-    fallbackChimes(previous,remaining);
-
+    // Resync after the OS freezes the audio clock, skipping missed interval cues.
+    if(audioDeadline!==null&&(context.state==='running'||seconds<=0)&&
+       audioDeadline-context.currentTime-Math.max(0,seconds)>.4){
+      scheduleAudio();
+    }
     if(remaining<=0){
       finishTimer();
       return;
@@ -451,48 +361,24 @@
     tickId=setInterval(sync,250);
   };
 
-  const playTimerTrack=async()=>{
-    const token=++runToken;
-    mediaPlaying=false;
-    try{
-      await prepareTrack(duration);
-      if(!running||token!==runToken)return;
-      // Keep the original deadline when the chime setting changes mid-countdown.
-      timerAudio.currentTime=Math.max(0,Math.min(duration,duration-(endAt-Date.now())/1000));
-      timerAudio.muted=false;
-      await timerAudio.play();
-      if(!running||token!==runToken)return;
-      mediaPlaying=true;
-      setMediaSessionState('playing');
-    }catch{
-      if(token!==runToken)return;
-      mediaPlaying=false;
-      setMediaSessionState('none');
-    }
-  };
-
   const startTimer=()=>{
     if(running)return;
     if(remaining<=0)remaining=duration;
     endAt=Date.now()+remaining*1000;
-    fallbackPreviousRemaining=remaining;
     running=true;
     startTick();
     requestWakeLock();
     render();
-    playTimerTrack();
+    scheduleAudio();
   };
 
   const pauseTimer=()=>{
-    ++runToken;
     remaining=Math.max(0,Math.ceil((endAt-Date.now())/1000));
     running=false;
     endAt=0;
     stopTick();
     releaseWakeLock();
-    timerAudio.pause();
-    mediaPlaying=false;
-    setMediaSessionState('paused');
+    cancelTimerAudio();
     render();
   };
 
@@ -505,17 +391,12 @@
   };
 
   const reset=()=>{
-    ++runToken;
     running=false;
     endAt=0;
     stopTick();
     releaseWakeLock();
-    timerAudio.pause();
-    try{timerAudio.currentTime=0;}catch{}
-    mediaPlaying=false;
-    setMediaSessionState('none');
+    cancelTimerAudio();
     remaining=duration;
-    fallbackPreviousRemaining=remaining;
     render();
   };
 
@@ -527,14 +408,6 @@
     prefs.duration=duration;
     savePrefs();
 
-    if(trackDuration!==duration){
-      timerAudio.pause();
-      if(trackUrl){
-        URL.revokeObjectURL(trackUrl);
-        trackUrl='';
-      }
-      trackDuration=0;
-    }
     reset();
   };
 
@@ -568,8 +441,7 @@
       }
 
       savePrefs();
-      await applyOutput(timerAudio);
-      await applyOutput(testAudio);
+      await applyOutput();
       render();
     }catch(error){
       if(error?.name==='AbortError')return;
@@ -580,45 +452,12 @@
     }
   };
 
-  const testFinal=async()=>{
+  const testFinal=()=>{
     vibrateCompletion();
-    try{
-      testAudio.pause();
-      testAudio.src=makeFinalTestUrl();
-      testAudio.currentTime=0;
-      await applyOutput(testAudio);
-      await testAudio.play();
-    }catch{}
+    stopTones(testTones);
+    const ctx=enableAudio();
+    if(ctx)completionTones(testTones,ctx.currentTime);
   };
-
-  const primeMedia=async()=>{
-    try{
-      timerAudio.muted=true;
-      timerAudio.src=makeFinalTestUrl();
-      timerAudio.currentTime=0;
-      await timerAudio.play();
-      timerAudio.pause();
-      timerAudio.currentTime=0;
-      timerAudio.muted=false;
-      trackDuration=0;
-    }catch{}
-  };
-
-  timerAudio.addEventListener('timeupdate',()=>{
-    if(running&&timerAudio.currentTime>=duration)finishTimer();
-  });
-  timerAudio.addEventListener('ended',()=>{
-    if(running)finishTimer();
-    mediaPlaying=false;
-    setMediaSessionState('none');
-  });
-
-  if('mediaSession'in navigator){
-    try{
-      navigator.mediaSession.setActionHandler('play',()=>{if(!running)startTimer();});
-      navigator.mediaSession.setActionHandler('pause',()=>{if(running)pauseTimer();});
-    }catch{}
-  }
 
   card.querySelectorAll('[data-timer-seconds]').forEach(btn=>{
     btn.addEventListener('click',()=>{
@@ -638,7 +477,19 @@
   chimes.addEventListener('change',()=>{
     prefs.intervalChimes=chimes.checked;
     savePrefs();
-    if(running&&endAt>Date.now())playTimerTrack();
+    if(running&&endAt>Date.now())scheduleAudio();
+  });
+  vibrateOnly.addEventListener('change',()=>{
+    prefs.vibrateOnly=vibrateOnly.checked;
+    savePrefs();
+    if(prefs.vibrateOnly){
+      cancelTimerAudio();
+      stopTones(testTones);
+      if(context)context.suspend().catch(()=>{});
+    }else if(running&&endAt>Date.now()){
+      scheduleAudio();
+    }
+    render();
   });
 
   tab.addEventListener('click',event=>{
@@ -650,8 +501,8 @@
   quickBtn.addEventListener('click',event=>{
     event.preventDefault();
 
-    // Unlock media playback while we still have a direct user gesture.
-    primeMedia();
+    // Unlock Web Audio during the tap, before the double-tap delay. No sound is played.
+    enableAudio();
 
     if(quickTapTimer){
       clearTimeout(quickTapTimer);
@@ -669,18 +520,19 @@
   document.addEventListener('visibilitychange',()=>{
     if(!running)return;
     sync();
-    if(document.visibilityState==='visible')requestWakeLock();
+    if(running&&document.visibilityState==='visible'){
+      requestWakeLock();
+      enableAudio();
+    }
   });
 
   window.addEventListener('beforeunload',()=>{
     stopTick();
     releaseWakeLock();
-    timerAudio.pause();
-    testAudio.pause();
+    cancelTimerAudio();
+    stopTones(testTones);
+    if(context)context.close().catch(()=>{});
     if(quickTapTimer)clearTimeout(quickTapTimer);
-    if(trackUrl)URL.revokeObjectURL(trackUrl);
-    if(testUrl)URL.revokeObjectURL(testUrl);
-    if(warningFallbackUrl)URL.revokeObjectURL(warningFallbackUrl);
   });
 
   render();
